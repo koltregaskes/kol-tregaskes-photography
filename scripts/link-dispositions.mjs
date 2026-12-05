@@ -96,8 +96,9 @@ export function externalCrawlExitCode(report) {
     // Reuse the merged acceptance semantics, retaining observed reachable and
     // dispositioned counts separately in the public report.
     const count = report.acceptedByDisposition ?? 0;
-    const code = crawlExitCode({...report, reachable: report.reachable + count});
+    const rateLimited = report.rateLimited ?? 0;
+    const code = crawlExitCode({...report, reachable: report.reachable + count + rateLimited});
     if (code === 1) return 1;
-    if (!Number.isSafeInteger(count) || count < 0 || report.dispositionErrors?.length) return 2;
+    if (!Number.isSafeInteger(count) || count < 0 || !Number.isSafeInteger(rateLimited) || rateLimited < 0 || report.dispositionErrors?.length) return 2;
     return code;
 }
