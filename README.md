@@ -61,7 +61,7 @@ What they do:
 
 ## Automation
 
-`.github/workflows/refresh-routed-feed.yml` fetches every entry in the shared `sources.json` at 05:15 UTC, applies the photography filter in `site-filters.json`, and commits `news-digests/news-feed-latest.json`. A successful fetch that matches nothing writes a fresh empty article list and exits 0. Partial source failures warn by name and the successful sources still write. All-source failure preserves the previous feed and fails. After validation and a push to main, the workflow explicitly requests the existing branch-based Pages build through the Pages API, because workflow-token pushes do not trigger it automatically. The first scheduled run must verify completed deployment and public feed readback. `news.html` reads that file when it has articles, and otherwise keeps the digest archive. This job does not run a second scraper. The 06:30 UTC freshness check alarms only on feed generation time; article dates are informational. It does not fetch articles.
+`.github/workflows/refresh-routed-feed.yml` runs at 05:15 UTC using the site’s catalogue and filter in `scripts/routed-feed/`. Each source must match a reviewed endpoint in `launch/source-permissions.json`. The job publishes headlines and links from GIMP News and Wikimedia Diff’s Photography feed to `news-digests/news-feed-latest.json`. A successful fetch with no matches writes a fresh empty list. Reduced coverage follows the existing reporting policy, and insufficient coverage preserves the previous feed. The Pages workflow deploys the allowlisted site after the refresh finishes on main. The 06:30 UTC freshness check uses the feed generation time.
 
 The photography news loop now has both upstream generation and repo-local publication:
 
