@@ -22,16 +22,6 @@ jobs:
         with:
           fetch-depth: 0
 
-      - name: Checkout news routing config
-        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
-        with:
-          repository: koltregaskes/ai-resource-hub
-          ref: main
-          path: .news-pipeline
-          persist-credentials: false
-          sparse-checkout: shared/website-tools/pipelines/news
-          sparse-checkout-cone-mode: true
-
       - name: Setup Node
         uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
         with:
@@ -41,7 +31,7 @@ jobs:
         run: npm ci
 
       - name: Fetch sources and apply the Kol Tregaskes Photography filter
-        run: node scripts/refresh-routed-feed.mjs --pipeline .news-pipeline/shared/website-tools/pipelines/news
+        run: node scripts/refresh-routed-feed.mjs --pipeline scripts/routed-feed
 
       - name: Report source coverage (warning on partial loss, failure on lost coverage)
         if: always()

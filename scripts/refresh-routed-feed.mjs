@@ -1,8 +1,8 @@
 /* eslint-disable no-console */
 /**
- * Fetches the shared news sources and writes this site's routed feed.
+ * Fetches the configured news sources and writes this site's routed feed.
  *
- * Sources and filters come from the news pipeline config
+ * Sources and filters come from the selected news pipeline config
  * (config/sources.json and site-filters.json). Articles are the entries
  * those sources return. This script does not invent items. A source that
  * cannot be fetched is reported by name; successful sources still publish.
@@ -555,7 +555,7 @@ function parseArgs(argv) {
 async function main() {
   const { pipelineDir } = parseArgs(process.argv.slice(2))
   if (!pipelineDir) {
-    throw new Error('Pass --pipeline with the shared news config directory.')
+    throw new Error('Pass --pipeline with the news config directory.')
   }
   const result = await refreshRoutedFeed({ pipelineDir, statusPath: fileURLToPath(new URL('../.local/routed-feed-status.json', import.meta.url)) })
   const report = reportSourceStatus(result.coverage)

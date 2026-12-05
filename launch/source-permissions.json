@@ -1,5 +1,5 @@
 {
-  "basis": "Supplied launch audit source matrix only. No source has verified reuse permission. Empty endpoints are deliberate, not wildcard permission.",
+  "basis": "Launch audit source matrix and separately reviewed routed feed endpoints. Empty endpoints block acquisition.",
   "sources": [
     {
       "label": "Aligned News (Scoble)",
@@ -266,6 +266,24 @@
       "retention": "No excerpt or image retention permitted. Existing digest files retained as provenance; public cards apply field rules. Link metadata retention unverified.",
       "rate_limit": "Unverified; no acquisition until exact endpoint and collection terms are reviewed.",
       "takedown_contact": "Unverified; publisher contact must be established before acquisition approval."
+    },
+    {
+      "label": "GIMP News",
+      "endpoints": [
+        "https://www.gimp.org/feeds/rss.xml"
+      ],
+      "endpoint_review": "Official RSS feed listed on https://www.gimp.org/about/ and allowed by https://www.gimp.org/robots-www.txt.",
+      "status": "permitted",
+      "evidence": "https://www.gimp.org/about/ - Website footer licenses content under CC BY-SA 4.0 unless otherwise noted. Linking guidance: https://www.gimp.org/about/linking.html.",
+      "attribution_required": "Display the publisher name and link directly to the original post, which carries the creator credit and license notice (CC BY-SA 4.0 section 3(a)(2)).",
+      "permitted_fields": [
+        "headline",
+        "link"
+      ],
+      "max_excerpt_length": 0,
+      "retention": "Retain published headline and link metadata only. Do not retain feed bodies, excerpts or images.",
+      "rate_limit": "One scheduled refresh per day, using the refresh job’s bounded retries.",
+      "takedown_contact": "https://www.gimp.org/webmasters.html"
     },
     {
       "label": "Hacker News",
@@ -602,6 +620,24 @@
       "retention": "No excerpt or image retention permitted. Existing digest files retained as provenance; public cards apply field rules. Link metadata retention unverified.",
       "rate_limit": "Unverified; no acquisition until exact endpoint and collection terms are reviewed.",
       "takedown_contact": "Unverified; publisher contact must be established before acquisition approval."
+    },
+    {
+      "label": "Wikimedia Diff (Photography)",
+      "endpoints": [
+        "https://diff.wikimedia.org/tag/photography/feed/"
+      ],
+      "endpoint_review": "RSS for the publisher’s Photography tag. The endpoint is allowed by https://diff.wikimedia.org/robots.txt.",
+      "status": "permitted",
+      "evidence": "https://diff.wikimedia.org/tag/photography/ - Page footer licenses content under CC BY-SA 4.0 unless otherwise noted.",
+      "attribution_required": "Display the publisher name and link directly to the original post, which carries the creator credit and license notice (CC BY-SA 4.0 section 3(a)(2)).",
+      "permitted_fields": [
+        "headline",
+        "link"
+      ],
+      "max_excerpt_length": 0,
+      "retention": "Retain published headline and link metadata only. Do not retain feed bodies, excerpts or images.",
+      "rate_limit": "One scheduled refresh per day, using the refresh job’s bounded retries.",
+      "takedown_contact": "https://diff.wikimedia.org/about/ (diff@wikimedia.org)"
     },
     {
       "label": "X search / Agent workflows",
