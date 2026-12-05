@@ -3,9 +3,29 @@ import assert from 'node:assert/strict';
 import {spawnSync} from 'node:child_process';
 import {crawlExternalLinks, extractExternalUrls} from '../scripts/check-external-links.mjs';
 import {crawlExitCode} from '../scripts/link-crawl-acceptance.mjs';
+import {externalCrawlExitCode} from '../scripts/link-dispositions.mjs';
 
 const reachable = {destinations: 1, inactiveSources: 0, reachable: 1, broken: 0, unsafe: 0, unverified: 0};
 const options = status => ({resolveHost: async () => [{address: '93.184.216.34'}], fetchImpl: async () => new Response(null, {status})});
+
+test('only Instagram HTTP 429 accepts with a rate-limit warning status', async () => {
+    const instagram = 'https://www.instagram.com/example';
+    const allowed = await crawlExternalLinks([instagram], options(429));
+    assert.equal(externalCrawlExitCode(allowed), 0);
+    assert.equal(allowed.results[0].status, 'rate-limited');
+    assert.equal(allowed.reachable, 0);
+    for (const status of [400, 403, 404, 410, 500, 503]) {
+        assert.notEqual(externalCrawlExitCode(await crawlExternalLinks([instagram], options(status))), 0);
+    }
+    assert.notEqual(externalCrawlExitCode(await crawlExternalLinks(['https://instagram.com.example.org/'], options(429))), 0);
+    const redirected = await crawlExternalLinks([instagram], {
+        ...options(429),
+        fetchImpl: async url => url === instagram
+            ? new Response(null, {status: 302, headers: {location: 'https://example.org/'}})
+            : new Response(null, {status: 429})
+    });
+    assert.notEqual(externalCrawlExitCode(redirected), 0);
+});
 
 test('only non-empty, fully reachable coverage accepts; reuse the PR #39 exit table', () => {
     assert.equal(crawlExitCode(reachable), 0);

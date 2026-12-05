@@ -6,6 +6,7 @@ import {applyDispositions, externalCrawlExitCode, loadDispositions} from './link
 
 const localBase = 'https://ktp-local.invalid/';
 const maxSrcdocDepth = 4; // Outer document is depth 0; deeper content remains unverified.
+const instagramHosts = new Set(['instagram.com', 'www.instagram.com']);
 const incomplete = () => ({status: 'unverified', reason: 'unsupported or unparseable HTML reference'});
 
 function tokeniseHtml(html, executeHelper = spawnSync) {
@@ -118,7 +119,11 @@ export async function crawlExternalLinks(urls, options = {}) {
                 const parsed = new URL(url);
                 if (['http:', 'https:'].includes(parsed.protocol)) destination = parsed.origin + parsed.pathname;
             } catch { /* Keep malformed inputs redacted. */ }
-            results[index] = {item: index + 1, destination, ...result};
+            const trace = traces[index];
+            const rateLimited = result.status === 'unverified' && result.http === 429 &&
+                trace?.finalFetchSent && instagramHosts.has(new URL(url).hostname) &&
+                instagramHosts.has(new URL(trace.finalDestination).hostname);
+            results[index] = {item: index + 1, destination, ...result, ...(rateLimited && {status: 'rate-limited'})};
         }
     }));
     return applyDispositions({
@@ -127,6 +132,7 @@ export async function crawlExternalLinks(urls, options = {}) {
         broken: results.filter(r => r.status === 'broken').length,
         unsafe: results.filter(r => r.status === 'unsafe').length,
         unverified: results.filter(r => r.status === 'unverified').length,
+        rateLimited: results.filter(r => r.status === 'rate-limited').length,
         // No URL queries or response bodies in reports.
         results
     }, queue, options, traces);
@@ -135,11 +141,14 @@ export async function crawlExternalLinks(urls, options = {}) {
 export async function runExternalCheck(urls, options) {
     const report = await crawlExternalLinks(urls, options);
     console.log(JSON.stringify(report));
+    for (const result of report.results.filter(result => result.status === 'rate-limited')) {
+        console.warn(`::warning title=External link rate limited::HTTP 429 from Instagram (item ${result.item})`);
+    }
     for (const entry of report.dispositionedDestinations) {
         console.log(`ACCEPTED BY DISPOSITION: ${entry.destination} -> ${entry.finalDestination}; observed ${entry.http ? 'HTTP ' + entry.http : 'timeout'}; verified ${entry.verifiedOn}; expires ${entry.expiresOn}`);
     }
     for (const error of report.dispositionErrors) console.error(`Disposition rejected${error.entry ? ' at entry ' + error.entry : ''}: ${error.reason}`);
-    console.log('Only reachable or validly dispositioned destinations accept; other unverified coverage requires further verification.');
+    console.log('Acceptance requires reachable or validly dispositioned destinations, with a warning for Instagram HTTP 429.');
     process.exitCode = externalCrawlExitCode(report);
     return report;
 }
