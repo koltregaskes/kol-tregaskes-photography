@@ -2,7 +2,7 @@
 <html lang="en-GB">
 <head>
     <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' https: data:; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self' mailto:; upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self' https: data:; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self' mailto:; upgrade-insecure-requests">
 <meta name="referrer" content="strict-origin-when-cross-origin">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Blog - Kol Tregaskes Photography</title>
@@ -18,9 +18,8 @@
     <link rel="icon" href="favicon.ico" sizes="any">
     <link rel="apple-touch-icon" href="apple-touch-icon.png">
     <link rel="manifest" href="site.webmanifest">
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;1,300;1,400&family=Hanken+Grotesk:wght@300..600&family=DM+Mono:wght@400&display=swap">
+    <link rel="preload" href="fonts/cormorant-garamond-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="preload" href="fonts/hanken-grotesk-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="stylesheet" href="styles.css">
     <script type="application/ld+json">
     {
@@ -89,22 +88,12 @@
     <section class="gallery-section section-tight">
         <div class="gallery-section-inner content-shell-medium">
             <div class="blog-feed">
-                <a class="blog-post" href="blog-portfolio-sync-note.html">
-                    <span class="blog-post-date">7 May 2026</span>
-                    <span>
-                        <span class="blog-post-title">Why the gallery is staged before launch</span>
-                        <span class="blog-post-excerpt">
-                            A transparent status note explaining why the gallery is marked as staged until the final image selection, metadata, and responsive assets are ready.
-                        </span>
-                    </span>
-                    <span class="blog-post-tag">Notes</span>
-                </a>
                 <a class="blog-post" href="blog-welcome.html">
                     <span class="blog-post-date">3 April 2026</span>
                     <span>
                         <span class="blog-post-title">Welcome to Kol Tregaskes Photography</span>
                         <span class="blog-post-excerpt">
-                            A short introduction to the site, the kinds of photographs that will live here, and what to expect from the gallery, blog, and news sections.
+                            An introduction to Kol’s photography, the journal and the news archive.
                         </span>
                     </span>
                     <span class="blog-post-tag">Intro</span>
@@ -136,6 +125,11 @@
                 <div class="footer-brand-line">Kol Tregaskes <span>Photography</span></div>
                 <p class="footer-note">An archive of earlier photographic work, maintained from the UK. New commissions are closed; older work is still available for licensing and as prints.</p>
                 <span class="footer-copy">&copy; 2026 &middot; All rights reserved</span>
+                <nav class="footer-page-links" aria-label="Site information">
+                    <a href="about.html">About</a>
+                    <a href="contact.html">Contact</a>
+                    <a href="privacy.html">Privacy</a>
+                </nav>
             </div>
 
             <div>

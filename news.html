@@ -2,7 +2,7 @@
 <html lang="en-GB">
 <head>
     <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' https: data:; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self' mailto:; upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self' https: data:; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self' mailto:; upgrade-insecure-requests">
 <meta name="referrer" content="strict-origin-when-cross-origin">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Photography News - Kol Tregaskes Photography</title>
@@ -18,9 +18,8 @@
     <link rel="icon" href="favicon.ico" sizes="any">
     <link rel="apple-touch-icon" href="apple-touch-icon.png">
     <link rel="manifest" href="site.webmanifest">
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;1,300;1,400&family=Hanken+Grotesk:wght@300..600&family=DM+Mono:wght@400&display=swap">
+    <link rel="preload" href="fonts/cormorant-garamond-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="preload" href="fonts/hanken-grotesk-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="stylesheet" href="styles.css">
     <script type="application/ld+json">
     {
@@ -83,22 +82,20 @@
 
     <section class="page-hero news-page-hero">
         <div class="news-page-shell">
-            <span class="news-kicker" id="news-view-kicker">Shared News Pipeline</span>
+            <span class="news-kicker" id="news-view-kicker">News archive</span>
             <h1 id="news-view-title">Photography News</h1>
             <p id="news-view-intro">Camera releases, editing tools, technique, AI photo workflow updates, and industry stories worth paying attention to.</p>
 
             <div class="news-hero-layout">
                 <div class="news-hero-panel">
-                    <h2 id="news-view-panel-title">A working feed, filtered for photographers.</h2>
-                    <p id="news-view-panel-copy">This archive is built from the shared estate newspipe, but trimmed back to photography-specific stories. The goal is simple: fewer generic tech headlines, more signal for cameras, post-processing, visual craft, and the business of image-making.</p>
-                    <p id="news-view-panel-secondary">You can now filter by topic or by date range without relying on source checkboxes, and each story tag links into its own topic archive.</p>
+                    <h2 id="news-view-panel-title">Find stories that interest you</h2>
+                    <p id="news-view-panel-copy">Follow camera gear, editing software, techniques and the business of photography.</p>
+                    <p id="news-view-panel-secondary">Search the archive or filter by topic and date. Select a story’s topic to see related coverage.</p>
                 </div>
 
-                <aside class="news-status-panel" aria-label="Feed status">
+                <aside class="news-status-panel" aria-label="Archive at a glance">
                     <div>
-                        <span class="news-kicker">Feed Status</span>
-                        <h2>Built from local digest files.</h2>
-                        <p>The frontend reads generated markdown files directly. The public page shows the latest available photography-filtered output without implying the pipeline is current when it has not refreshed.</p>
+                        <h2>Archive at a glance</h2>
                     </div>
 
                     <div class="news-metrics">
@@ -116,9 +113,6 @@
                         </div>
                     </div>
 
-                    <div class="news-status-note">
-                        Source of truth: the shared newspipe output in <code>news-digests/</code>. If the pipeline has not run, this page remains an archive.
-                    </div>
                 </aside>
             </div>
         </div>
@@ -167,7 +161,7 @@
             </aside>
 
             <section class="news-main">
-                <p id="news-feed-status" class="news-feed-status" role="status">Checking the latest routed refresh; archive dates remain unchanged.</p>
+                <p id="news-feed-status" class="news-feed-status" role="status">Checking for recent stories.</p>
                 <noscript><p>The interactive archive needs JavaScript. Read the <a href="rss.xml">dated RSS feed</a> instead.</p></noscript>
                 <div id="news-summary" class="news-summary" hidden>
                     <span id="news-summary-text"></span>
@@ -176,7 +170,7 @@
 
                 <div id="news-loading" class="news-loading">
                     <strong>Loading the photography digest archive.</strong>
-                    <span>Reading the shared pipeline output and building the available feed.</span>
+                    <span>Stories will appear here shortly.</span>
                 </div>
 
                 <div id="news-empty" class="news-empty" hidden>
@@ -212,6 +206,11 @@
                 <div class="footer-brand-line">Kol Tregaskes <span>Photography</span></div>
                 <p class="footer-note">An archive of earlier photographic work, maintained from the UK. New commissions are closed; older work is still available for licensing and as prints.</p>
                 <span class="footer-copy">&copy; 2026 &middot; All rights reserved</span>
+                <nav class="footer-page-links" aria-label="Site information">
+                    <a href="about.html">About</a>
+                    <a href="contact.html">Contact</a>
+                    <a href="privacy.html">Privacy</a>
+                </nav>
             </div>
 
             <div>

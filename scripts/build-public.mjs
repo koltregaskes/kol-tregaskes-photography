@@ -5,6 +5,7 @@
 import fs from 'node:fs'
 import path from 'node:path'
 import { pathToFileURL } from 'node:url'
+import { buildSitemap } from './generate-sitemap.mjs'
 
 const BLOCKED = /^(docs|design|tests|scripts|\.github|\.git|node_modules)\/|^(readme|security|code_of_conduct|design|agent-readiness|agents|claude)\.md$|^package(-lock)?\.json$|(^|\/)\.env|\.(py|ps1|ya?ml|sh)$/i
 
@@ -73,6 +74,27 @@ export function build(output, root = '.') {
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
   const i = process.argv.indexOf('--output')
   if (i < 0 || !process.argv[i + 1]) { console.error('Usage: node scripts/build-public.mjs --output <new dir>'); process.exit(2) }
-  const files = build(process.argv[i + 1])
+  const output = process.argv[i + 1]
+  const analyticsCode = process.env.KTP_GOATCOUNTER_CODE
+  if (analyticsCode && !/^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$/.test(analyticsCode)) {
+    throw new Error('KTP_GOATCOUNTER_CODE must be a GoatCounter site code')
+  }
+
+  const sitemap = buildSitemap()
+  const files = build(output)
+  fs.writeFileSync(path.join(output, 'sitemap.xml'), sitemap)
+
+  if (analyticsCode) {
+    const endpoint = `https://${analyticsCode}.goatcounter.com/count`
+    for (const file of files.filter(file => file.endsWith('.html'))) {
+      const target = path.join(output, file)
+      const html = fs.readFileSync(target, 'utf8')
+        .replace("script-src 'self';", "script-src 'self' https://gc.zgo.at/count.js;")
+        .replace("connect-src 'self';", `connect-src 'self' ${endpoint};`)
+        .replace('</head>', `    <script async src="https://gc.zgo.at/count.js" data-goatcounter="${endpoint}"></script>\n</head>`)
+        .replace('This site currently runs without analytics.', 'This site uses GoatCounter to count visits and see which pages people read. It records aggregate statistics such as page paths, referring sites and browser or device information. GoatCounter uses IP addresses and browser user agents temporarily to identify repeat visits. See the <a href="https://www.goatcounter.com/help/privacy">GoatCounter privacy policy</a>.')
+      fs.writeFileSync(target, html)
+    }
+  }
   console.log(`Public artifact built: ${files.length} files; no docs, tests, scripts or configs.`)
 }

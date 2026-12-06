@@ -3,13 +3,13 @@
 # A trailing slash publishes a whole folder.
 404.html
 about.html
-blog-portfolio-sync-note.html
 blog-welcome.html
 blog.html
 contact.html
 gallery.html
 index.html
 news.html
+privacy.html
 topics.html
 site.js
 news-app.js
@@ -32,5 +32,6 @@ CNAME
 .nojekyll
 .well-known/
 images/
+fonts/
 news-digests/
 launch/source-permissions.json
