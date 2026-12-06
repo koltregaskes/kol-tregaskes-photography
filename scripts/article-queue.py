@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """Validate, schedule and publish an editorial queue. No network calls."""
 import argparse
-from datetime import datetime, timezone
+from datetime import date as calendar_date, datetime, timezone
+from email.utils import format_datetime, parsedate_to_datetime
 import hashlib
 from html import escape
 import json
@@ -11,6 +12,7 @@ import shutil
 import subprocess
 from urllib.parse import urlsplit
 from zoneinfo import ZoneInfo
+from xml.etree import ElementTree as ET
 
 ROOT = Path(__file__).resolve().parents[1]
 SLUG = re.compile(r"[a-z0-9]+(?:-[a-z0-9]+)*")
@@ -174,8 +176,10 @@ def article_html(item, config, date, name):
     links = "".join(f'<li><a href="{escape(url)}">{escape(urlsplit(url).hostname)}</a></li>' for url in item["sources"])
     byline = f' · {escape({"claude": "Claude", "codex": "ChatGPT", "gemini": "Gemini", "grok": "Grok"}[item["byline"]])}' if ghost else ""
     back = "../archive.html" if ghost else "index.html"
+    day = calendar_date.fromisoformat(date)
+    visible_date = f"{day.day} {day:%B %Y}"
     body = (f'<nav><a href="{back}">All articles</a></nav>'
-            f'<article><h1>{escape(item["title"])}</h1><p><time datetime="{date}">{date}</time>{byline}</p>'
+            f'<article><h1>{escape(item["title"])}</h1><p><time datetime="{date}">{visible_date}</time>{byline}</p>'
             f'{paragraphs(item["body"])}<h2>Sources</h2><ul>{links}</ul></article>')
     return layout(item["title"], item["summary"], f'{config["url"]}{folder}/{name}', body,
                   css="../assets/voices.css" if ghost else "article.css", voice=voice)
@@ -280,6 +284,48 @@ def publish(root, queue, config, now, apply):
             add_index_link(root, config)
 
 
+def add_article_discovery(destination, config, published):
+    sitemap_path = destination / "sitemap.xml"
+    rss_path = destination / "rss.xml"
+    if sitemap_path.is_symlink() or rss_path.is_symlink():
+        raise ValueError("Sitemap and RSS must be regular files")
+    sitemap = ET.parse(sitemap_path).getroot()
+    rss = ET.parse(rss_path).getroot()
+    sitemap_ns = "http://www.sitemaps.org/schemas/sitemap/0.9"
+    namespace = f"{{{sitemap_ns}}}"
+    ET.register_namespace("", sitemap_ns)
+    ET.register_namespace("atom", "http://www.w3.org/2005/Atom")
+    channel = rss.find("channel")
+    if sitemap.tag != namespace + "urlset" or channel is None:
+        raise ValueError("Article discovery requires a sitemap and RSS channel")
+
+    entries = {entry.findtext(namespace + "loc") for entry in sitemap.findall(namespace + "url")}
+    feed_links = {item.findtext("link") for item in channel.findall("item")}
+    newest = max(published, key=lambda item: timestamp(item["published_at"]))
+    pages = [("index.html", newest)] + [(f'{item["slug"]}.html', item) for item in published]
+    for filename, record in pages:
+        url = f'{config["url"]}articles/{filename}'
+        published_at = timestamp(record["published_at"])
+        if url not in entries:
+            public_page = ET.SubElement(sitemap, namespace + "url")
+            ET.SubElement(public_page, namespace + "loc").text = url
+            ET.SubElement(public_page, namespace + "lastmod").text = published_at.astimezone(LONDON).date().isoformat()
+        if filename != "index.html" and url not in feed_links:
+            item = ET.SubElement(channel, "item")
+            ET.SubElement(item, "title").text = record["title"]
+            ET.SubElement(item, "description").text = record["summary"]
+            ET.SubElement(item, "link").text = url
+            ET.SubElement(item, "guid", {"isPermaLink": "true"}).text = url
+            ET.SubElement(item, "pubDate").text = format_datetime(published_at.astimezone(UTC), usegmt=True)
+    items = channel.findall("item")
+    for item in items:
+        channel.remove(item)
+    channel.extend(sorted(items, key=lambda item: parsedate_to_datetime(item.findtext("pubDate")), reverse=True))
+    for file, document in [(sitemap_path, sitemap), (rss_path, rss)]:
+        ET.indent(document, space="  ")
+        write(file, '<?xml version="1.0" encoding="UTF-8"?>\n' + ET.tostring(document, encoding="unicode") + "\n")
+
+
 def copy_public(root, queue, config, destination):
     published = [item for _, item in read_records(queue) if item.get("status") == "published"]
     if not published:
@@ -287,17 +333,32 @@ def copy_public(root, queue, config, destination):
     names = ["index.html", "article.css"]
     for item in published:
         slug = item.get("slug", "")
-        if not SLUG.fullmatch(slug) or item.get("site") != config["site"] or item.get("published_path") != f"articles/{slug}.html":
+        filename = f"{slug}.html"
+        if (not SLUG.fullmatch(slug) or filename in names or item.get("site") != config["site"]
+                or item.get("published_path") != f"articles/{filename}"):
             raise ValueError("Invalid published article record")
-        names.append(f"{slug}.html")
+        if config["site"] == "kol-tregaskes-photography" and timestamp(item["published_at"]) > datetime.now(UTC):
+            raise ValueError(f"Future publication receipt: {slug}")
+        names.append(filename)
     target = destination / "articles"
-    target.mkdir(exist_ok=False)
-    for name in names:
-        page = root / "articles" / name
+    pages = [root / "articles" / name for name in names]
+    for page in pages:
         if page.is_symlink() or page.parent.is_symlink() or not page.is_file():
-            raise ValueError(f"Missing or unsafe article artifact: {name}")
-        shutil.copyfile(page, target / name)
+            raise ValueError(f"Missing or unsafe article artifact: {page.name}")
+    if target.exists() or target.is_symlink():
+        if target.is_symlink() or not target.is_dir() or {page.name for page in target.iterdir()} != set(names):
+            raise ValueError("Existing article artifact has unexpected files")
+        for page in pages:
+            copy = target / page.name
+            if copy.is_symlink() or not copy.is_file() or copy.read_bytes() != page.read_bytes():
+                raise ValueError(f"Existing article artifact differs: {page.name}")
+    else:
+        target.mkdir()
+        for page in pages:
+            shutil.copyfile(page, target / page.name)
     add_index_link(destination, config)
+    if config["site"] == "kol-tregaskes-photography":
+        add_article_discovery(destination, config, published)
 
 
 def main():
