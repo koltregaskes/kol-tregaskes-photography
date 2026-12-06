@@ -21,7 +21,8 @@ test('gallery build publishes only sanitised responsive derivatives and only whe
   fs.mkdirSync(source);
   // A solid-colour orientation and metadata fixture. No photograph is used.
   const fixture = await sharp({ create: { width: 320, height: 560, channels: 3, background: '#543e7a' } })
-    .withExif({ IFD0: { Artist: 'Never publish this' } }).withMetadata({ orientation: 6 })
+    .withExif({ IFD0: { Artist: 'Never publish this', Model: 'Example Camera' }, IFD2: { LensModel: 'Example Lens' } })
+    .withMetadata({ orientation: 6 })
     .jpeg().toBuffer();
   const photos = Array.from({ length: 12 }, (_, index) => ({
     file: `swatch-${index}.jpg`,
@@ -29,7 +30,7 @@ test('gallery build publishes only sanitised responsive derivatives and only whe
     place: 'An example',
     date: '2020-05-04',
     alt: 'A purple colour swatch',
-    ...(index === 0 ? { keepCameraLens: true, camera: 'Example Camera', lens: 'Example Lens' } : {})
+    ...(index === 0 ? { keepCameraLens: true } : {})
   }));
   for (const photo of photos) fs.writeFileSync(path.join(source, photo.file), fixture);
   fs.writeFileSync(path.join(source, 'manifest.json'), JSON.stringify({ photos }));

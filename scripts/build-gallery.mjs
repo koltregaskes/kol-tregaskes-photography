@@ -65,6 +65,20 @@ async function makeDerivatives(sharp, output, photo, isHero, generated) {
     throw new Error(`Unsupported still image: ${photo.slug}`);
   }
 
+  if (photo.keepCameraLens && meta.exif && (!photo.camera || !photo.lens)) {
+    const { default: readExif } = await import('exif-reader');
+    let original;
+    try {
+      original = readExif(meta.exif);
+    } catch (error) {
+      throw new Error(`Cannot read camera/lens EXIF for ${photo.slug}; supply the approved model names in the manifest or omit keepCameraLens.`, { cause: error });
+    }
+    const camera = original.Image?.Model;
+    const lens = original.Photo?.LensModel;
+    if (!photo.camera && typeof camera === 'string') photo.camera = camera.trim();
+    if (!photo.lens && typeof lens === 'string') photo.lens = lens.trim();
+  }
+
   const { width, height } = meta.autoOrient;
   const maxWidth = Math.max(1, Math.round(Math.min(width, (3200 * width) / height)));
   const sizes = [...new Set(widths.slice(0, isHero ? 5 : 4).map(size => Math.min(size, maxWidth)))];
