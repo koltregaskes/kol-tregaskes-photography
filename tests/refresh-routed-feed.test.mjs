@@ -323,6 +323,9 @@ test('the refresh workflow uses the site catalogue and commits only the feed', (
     'utf8',
   )
   assert.match(workflow, /cron: '15 5 \* \* \*'/)
+  assert.match(workflow, /if: vars.KTP_CENTRAL_FEED != 'true'/)
+  assert.match(workflow, /feed.origin === "central-digest"/)
+  assert.match(workflow, /Fetch sources[^\n]+\n\s+if: steps.source.outputs.central == 'false'/)
   assert.match(workflow, /run: node scripts\/refresh-routed-feed\.mjs --pipeline scripts\/routed-feed\s*$/m)
   assert.match(workflow, /git add -- news-digests\/news-feed-latest.json/)
   assert.doesNotMatch(workflow, /git add -A|git add \./)

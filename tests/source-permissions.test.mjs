@@ -107,7 +107,7 @@ test('both routed and archived public cards use the registry; history bytes are 
 test('production registry preserves archive restrictions and limits routed sources to headlines and links', () => {
   const doc = JSON.parse(fs.readFileSync('launch/source-permissions.json'))
   const current = policy.compileRegistry(doc)
-  const routed = new Set(['GIMP News', 'Wikimedia Diff (Photography)'])
+  const routed = new Set(['GIMP News', 'Wikimedia Diff (Photography)', 'digiKam', 'NASA Earth Observatory'])
   const archive = doc.sources.filter(e => !routed.has(e.label))
   assert.equal(archive.length, 40)
   assert.ok(archive.every(e => e.endpoints.length === 0 && e.status !== 'permitted'))

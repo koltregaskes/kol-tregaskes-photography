@@ -15,6 +15,7 @@ concurrency:
 
 jobs:
   refresh:
+    if: vars.KTP_CENTRAL_FEED != 'true'
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
@@ -27,17 +28,25 @@ jobs:
         with:
           node-version: 24
 
+      - name: Check whether the Mac publisher has supplied a central edition
+        id: source
+        run: |
+          node --input-type=module -e 'import fs from "node:fs"; const feed = JSON.parse(fs.readFileSync("news-digests/news-feed-latest.json")); console.log("central=" + (feed.origin === "central-digest"));' >> "$GITHUB_OUTPUT"
+
       - name: Install validation dependencies
+        if: steps.source.outputs.central == 'false'
         run: npm ci
 
       - name: Fetch sources and apply the Kol Tregaskes Photography filter
+        if: steps.source.outputs.central == 'false'
         run: node scripts/refresh-routed-feed.mjs --pipeline scripts/routed-feed
 
       - name: Report source coverage (warning on partial loss, failure on lost coverage)
-        if: always()
+        if: always() && steps.source.outputs.central == 'false'
         run: node scripts/report-source-status.mjs .local/routed-feed-status.json
 
       - name: Validate before publishing
+        if: steps.source.outputs.central == 'false'
         run: |
           npm run build
           node --test tests/*.test.mjs
@@ -45,6 +54,7 @@ jobs:
 
       - name: Commit the fetched feed
         id: commit
+        if: steps.source.outputs.central == 'false'
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
