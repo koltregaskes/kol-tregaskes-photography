@@ -21,8 +21,13 @@ const pages = [
   { file: 'privacy.html', loc: '/privacy.html' }
 ];
 
-export function buildSitemap(root = repoRoot) {
-  const blocks = pages.map(({ file, loc, content = [] }) => {
+export function buildSitemap(root = repoRoot, { gallery = false } = {}) {
+  const routes = gallery ? [
+    { file: 'index.html', loc: '/', content: ['portfolio'] },
+    ...pages.slice(1),
+    { file: 'gallery.html', loc: '/gallery.html', content: ['portfolio'] }
+  ] : pages;
+  const blocks = routes.map(({ file, loc, content = [] }) => {
     const date = execFileSync('git', ['log', '-1', '--format=%cs', '--', file, ...content], {
       cwd: root,
       encoding: 'utf8'

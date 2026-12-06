@@ -169,14 +169,14 @@ function initLightbox() {
         if (!image) return;
 
         currentItem = item;
-        lightboxImage.src = image.currentSrc || image.src;
+        lightboxImage.src = item.dataset.fullImage || image.currentSrc || image.src;
         lightboxImage.alt = image.alt;
         lightboxImage.width = image.naturalWidth || image.width;
         lightboxImage.height = image.naturalHeight || image.height;
 
         const items = openableItems();
         const position = items.indexOf(item) + 1;
-        const title = item.querySelector('.gallery-item-title')?.textContent.trim() || image.alt;
+        const title = (item.querySelector('.gallery-item-title') || item.nextElementSibling?.querySelector('strong'))?.textContent.trim() || image.alt;
         if (caption) {
             caption.textContent = [title, position > 0 ? `Image ${position} of ${items.length}` : '']
                 .filter(Boolean)
