@@ -57,7 +57,7 @@ What they do:
 - `refresh:news:scrape` runs the estate-wide scrape first, then filters and publishes photography digests.
 - `publish:digests` validates the site, stages `news-digests/` plus `sitemap.xml`, commits the refresh, and pushes to `main`.
 - `validate` checks the generated files, runs JavaScript syntax checks, verifies `CNAME`, and confirms internal file references exist.
-- `gallery.html` stays out of the navigation and sitemap until real photographs replace the unused placeholder files in `images/`.
+- `gallery.html` links to existing external collections and stays out of the navigation and sitemap until a set of photographs is selected.
 
 ## Automation
 
@@ -114,3 +114,11 @@ The existing 06:30 UTC canary retains its schedule and GitHub failed-run notific
 Run node scripts/check-public-feed-proof.mjs for a bounded read-only check of the existing HTTPS feed. A passing readback requires exact SHA-256 equality with the committed payload and successful freshness validation. Redirects, mismatches and network/HTTP failures remain unverified. Empty feeds have no invented newest-source timestamp. Each workflow run keeps a 30-day public-feed-proof artifact containing run/head, destination, generation/source-declared times and hashes.
 
 For #1507, link each actual daily run/artifact during the planned December 4-10 window. Neither the script nor a single dispatch proves seven days, original-source authenticity, failure-notification recipient delivery, recovery or post-launch-owner acceptance. The publishing workflow is unchanged: main remains live under legacy Pages, and branch pushes here do not request a live build.
+
+### Pages build
+
+The public build generates sitemap dates from Git history. News and topic dates include changes to the digest archive and current feed. The Pages checkout uses full history, and the tracked sitemap is a snapshot for the digest publisher.
+
+To enable cookieless analytics, set the GitHub Actions repository variable `KTP_GOATCOUNTER_CODE` to the site code from Kol’s GoatCounter account. The Pages build adds the script, its CSP entries and the matching disclosure together. An unset variable produces a site without analytics. The code identifies the public endpoint and does not require an API key.
+
+The local Latin and Latin Extended WOFF2 fonts are from Fontsource 5.3.0. The SIL Open Font License for each family is in `fonts/`.

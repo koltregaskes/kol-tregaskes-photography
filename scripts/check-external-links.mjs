@@ -4,7 +4,8 @@ import {fileURLToPath, pathToFileURL} from 'node:url';
 import {checkExternalDestination} from './external-link-policy.mjs';
 import {applyDispositions, externalCrawlExitCode, loadDispositions} from './link-dispositions.mjs';
 
-const localBase = 'https://ktp-local.invalid/';
+const localBase = new URL('https://ktp-local.invalid/');
+const siteOrigin = 'https://koltregaskesphotography.com';
 const maxSrcdocDepth = 4; // Outer document is depth 0; deeper content remains unverified.
 const instagramHosts = new Set(['instagram.com', 'www.instagram.com']);
 const incomplete = () => ({status: 'unverified', reason: 'unsupported or unparseable HTML reference'});
@@ -79,8 +80,10 @@ export function extractExternalUrls(html, {executeHelper} = {}) {
                 } catch { urls.add(incomplete()); continue; }
                 if (ref.attribute === 'href' && ['mailto:', 'tel:'].includes(url.protocol)) continue;
                 if (['http:', 'https:'].includes(url.protocol)) {
-                    // Local routes/fragments stay with the separate internal-link gate.
-                    if (!absolute && url.origin === new URL(localBase).origin) continue;
+                    // The SEO and internal-link checks validate same-site canonicals
+                    // against the candidate build, including routes not yet deployed.
+                    if (ref.canonical === true && url.origin === siteOrigin && !url.username && !url.password) continue;
+                    if (!absolute && url.origin === localBase.origin) continue;
                     urls.add(url.href);
                 } else if (['javascript:', 'data:', 'file:'].includes(url.protocol)) {
                     urls.add(url.href); // Known unsafe schemes retain the existing exit 1 policy.
@@ -88,7 +91,7 @@ export function extractExternalUrls(html, {executeHelper} = {}) {
             }
         }
     }
-    collectDocument(html, new URL(localBase), 0);
+    collectDocument(html, localBase, 0);
     return [...urls];
 }
 
