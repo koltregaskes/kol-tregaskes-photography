@@ -5,9 +5,10 @@
 import fs from 'node:fs'
 import path from 'node:path'
 import { pathToFileURL } from 'node:url'
+import { buildGallery } from './build-gallery.mjs'
 import { buildSitemap } from './generate-sitemap.mjs'
 
-const BLOCKED = /^(docs|design|tests|scripts|\.github|\.git|node_modules)\/|^(readme|security|code_of_conduct|design|agent-readiness|agents|claude)\.md$|^package(-lock)?\.json$|(^|\/)\.env|\.(py|ps1|ya?ml|sh)$/i
+const BLOCKED = /^(docs|design|tests|scripts|portfolio|\.github|\.git|node_modules)\/|^(readme|security|code_of_conduct|design|agent-readiness|agents|claude)\.md$|^package(-lock)?\.json$|(^|\/)\.env|\.(py|ps1|ya?ml|sh)$/i
 
 export function readAllowlist(root = '.') {
   return fs.readFileSync(path.join(root, 'public-files.txt'), 'utf8')
@@ -80,8 +81,9 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
     throw new Error('KTP_GOATCOUNTER_CODE must be a GoatCounter site code')
   }
 
-  const sitemap = buildSitemap()
   const files = build(output)
+  const gallery = await buildGallery(output, files)
+  const sitemap = buildSitemap(undefined, { gallery })
   fs.writeFileSync(path.join(output, 'sitemap.xml'), sitemap)
 
   if (analyticsCode) {
