@@ -670,6 +670,42 @@
       "retention": "No excerpt or image retention permitted. Existing digest files retained as provenance; public cards apply field rules. Link metadata retention unverified.",
       "rate_limit": "Unverified; no acquisition until exact endpoint and collection terms are reviewed.",
       "takedown_contact": "Unverified; publisher contact must be established before acquisition approval."
+    },
+    {
+      "label": "digiKam",
+      "endpoints": [
+        "https://www.digikam.org/news/index.xml"
+      ],
+      "endpoint_review": "Verified the publisher RSS XML. Approved only for central ingestion with a headline-and-link export.",
+      "status": "permitted",
+      "evidence": "https://www.digikam.org/ - Site content is CC BY 4.0 except where noted. Link to the original release and credit the digiKam team.",
+      "attribution_required": "Credit digiKam and link to the original story.",
+      "permitted_fields": [
+        "headline",
+        "link"
+      ],
+      "max_excerpt_length": 0,
+      "retention": "Headline, declared date and canonical link only. Do not retain or display copied excerpts or images in the public artifact.",
+      "rate_limit": "Use a single centrally ingested feed at the normal estate cadence.",
+      "takedown_contact": "https://www.digikam.org/support/"
+    },
+    {
+      "label": "NASA Earth Observatory",
+      "endpoints": [
+        "https://science.nasa.gov/feed/earth-observatory/image-of-the-day"
+      ],
+      "endpoint_review": "Verified the publisher RSS XML. Approved only for central ingestion with a headline-and-link export.",
+      "status": "permitted",
+      "evidence": "https://science.nasa.gov/earth/faq/ - NASA Earth Science materials can generally be reused except where credited to third parties. Publish NASA headlines only with source attribution and the original link.",
+      "attribution_required": "Credit NASA Earth Observatory and link to the original story.",
+      "permitted_fields": [
+        "headline",
+        "link"
+      ],
+      "max_excerpt_length": 0,
+      "retention": "Headline, declared date and canonical link only. Do not retain or display copied excerpts or images in the public artifact.",
+      "rate_limit": "Use a single centrally ingested feed at the normal estate cadence.",
+      "takedown_contact": "https://science.nasa.gov/earth/earth-observatory/contact-us/"
     }
   ]
 }

@@ -21,6 +21,9 @@ export function assessRoutedFeedFreshness(feed, now = new Date()) {
     throw new Error('Routed feed is missing articles.')
   }
 
+  if (feed.origin === 'central-digest' && feed.articles.length === 0) {
+    throw new Error('Central photography digest contains 0 published stories.');
+  }
   const nowMs = new Date(now).getTime()
   if (!Number.isFinite(nowMs)) {
     throw new Error('Routed feed freshness clock is invalid.')
@@ -45,6 +48,7 @@ export function assessRoutedFeedFreshness(feed, now = new Date()) {
 
   return {
     ageDays,
+    central: feed.origin === 'central-digest',
     generatedAt: new Date(generatedMs).toISOString(),
     newestItemAt: newestMs === null ? null : new Date(newestMs).toISOString(),
     coverage,
@@ -58,7 +62,7 @@ export function formatReport(assessment) {
     `Routed feed generation is ${assessment.ageDays.toFixed(1)} days old (generated ${assessment.generatedAt}, newest item ${assessment.newestItemAt || 'not available; no source timestamp is claimed'}, informational only).`,
     `This check fails at ${WARN_AFTER_DAYS} day so a missed refresh is visible before a ${HARD_MAX_DAYS}-day age.`,
     coverageMessage(assessment.coverage),
-    `Missing source: ${MISSING_SOURCE}`,
+    `Missing source: ${assessment.central ? 'Check the Mac photography publisher and its central digest input.' : MISSING_SOURCE}`,
   ].join(' ')
 }
 

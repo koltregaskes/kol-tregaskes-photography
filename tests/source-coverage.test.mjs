@@ -157,7 +157,7 @@ test('archived cards distinguish source day and digest edition, including missin
 
 test('workflow always reports the attempt before any publishing step', () => {
   const workflow = fs.readFileSync('.github/workflows/refresh-routed-feed.yml', 'utf8')
-  assert.match(workflow, /Report source coverage[^\n]*\n\s+if: always\(\)\n\s+run: node scripts\/report-source-status\.mjs/)
+  assert.match(workflow, /Report source coverage[^\n]*\n\s+if: always\(\) && steps.source.outputs.central == 'false'\n\s+run: node scripts\/report-source-status\.mjs/)
   assert.ok(workflow.indexOf('Report source coverage') < workflow.indexOf('Validate before publishing'))
   assert.doesNotMatch(workflow, /continue-on-error/)
 })
