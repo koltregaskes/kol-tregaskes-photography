@@ -2072,3 +2072,80 @@ main:focus { outline: none; }
   text-decoration: underline;
   text-underline-offset: 0.2em;
 }
+
+@media (max-width: 768px) {
+  .nav-toggle {
+    flex: none;
+    inline-size: 44px;
+    block-size: 44px;
+    padding: 10px;
+  }
+
+  .main-nav.open {
+    gap: clamp(0.25rem, 2vh, 1.25rem);
+    overflow-y: auto;
+    padding: 4rem var(--pad-x) 1rem;
+    justify-content: safe center;
+  }
+
+  .main-nav.open a {
+    display: grid;
+    place-items: center;
+    min-block-size: 44px;
+    padding-inline: 0.75rem;
+  }
+}
+
+.home-hero-with-photo {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  align-items: center;
+  gap: clamp(1.5rem, 4vw, 4rem);
+  padding-block: clamp(2rem, 6vw, 5rem);
+  padding-inline: max(var(--pad-x), calc((100vw - 1440px) / 2));
+}
+
+.home-feature-photo img {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-height: 65vh;
+  object-fit: contain;
+}
+
+.portfolio-grid {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.portfolio-card,
+.home-feature-photo {
+  margin: 0;
+  min-width: 0;
+}
+
+.portfolio-card figcaption,
+.home-feature-photo figcaption {
+  display: grid;
+  gap: 0.25rem;
+  padding-block: 0.75rem;
+  color: var(--text-secondary);
+  font-size: 0.875rem;
+  overflow-wrap: anywhere;
+}
+
+.portfolio-card figcaption strong,
+.home-feature-photo figcaption strong {
+  color: var(--text);
+}
+
+@media (max-width: 900px) {
+  .portfolio-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+@media (max-width: 768px) {
+  .home-hero-with-photo { grid-template-columns: minmax(0, 1fr); }
+}
+
+@media (max-width: 540px) {
+  .portfolio-grid { grid-template-columns: minmax(0, 1fr); }
+}
