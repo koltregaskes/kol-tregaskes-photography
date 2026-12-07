@@ -52,8 +52,8 @@ test('a one-day-old feed warns before it is three days old', () => {
   assert.equal(assessment.hardFail, false)
   assert.ok(assessment.ageDays < HARD_MAX_DAYS)
   assert.match(formatReport(assessment), /Missing source: The 05:15 UTC refresh/)
-  assert.match(MISSING_SOURCE, /sources\.json/)
-  assert.match(MISSING_SOURCE, /sites\/kol-tregaskes-photography\/news-digests/)
+  assert.match(MISSING_SOURCE, /scripts\/routed-feed\/config\/sources\.json/)
+  assert.match(MISSING_SOURCE, /launch\/source-permissions\.json/)
 })
 
 test('the scheduled workflow runs this check every day and does not fetch', () => {
