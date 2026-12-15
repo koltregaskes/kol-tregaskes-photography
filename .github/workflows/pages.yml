@@ -44,6 +44,12 @@ jobs:
       - name: Build the allowlisted site
         run: node scripts/build-public.mjs --output "$RUNNER_TEMP/_site"
 
+      - name: Include published articles
+        run: python3 scripts/article-queue.py copy-public "$RUNNER_TEMP/_site"
+
+      - name: Include published articles
+        run: python3 scripts/article-queue.py copy-public "$RUNNER_TEMP/_site"
+
       - name: Prove nothing outside the allowlist is published
         run: |
           cd "$RUNNER_TEMP/_site"
