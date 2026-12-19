@@ -119,23 +119,30 @@ export async function crawlExternalLinks(urls, options = {}) {
                 const parsed = new URL(url);
                 if (['http:', 'https:'].includes(parsed.protocol)) destination = parsed.origin + parsed.pathname;
             } catch { /* Keep malformed inputs redacted. */ }
-            const trace = traces[index];
-            const rateLimited = result.status === 'unverified' && result.http === 429 &&
-                trace?.finalFetchSent && instagramHosts.has(new URL(url).hostname) &&
-                instagramHosts.has(new URL(trace.finalDestination).hostname);
-            results[index] = {item: index + 1, destination, ...result, ...(rateLimited && {status: 'rate-limited'})};
+            results[index] = {item: index + 1, destination, ...result};
         }
     }));
-    return applyDispositions({
+    const report = applyDispositions({
         destinations: queue.length, inactiveSources: 0,
         reachable: results.filter(r => r.status === 'reachable').length,
         broken: results.filter(r => r.status === 'broken').length,
         unsafe: results.filter(r => r.status === 'unsafe').length,
         unverified: results.filter(r => r.status === 'unverified').length,
-        rateLimited: results.filter(r => r.status === 'rate-limited').length,
+        rateLimited: 0,
         // No URL queries or response bodies in reports.
         results
     }, queue, options, traces);
+    let rateLimited = 0;
+    for (const [index, result] of report.results.entries()) {
+        const trace = traces[index];
+        if (result.status === 'unverified' && result.http === 429 &&
+            trace?.finalFetchSent && instagramHosts.has(new URL(queue[index]).hostname) &&
+            instagramHosts.has(new URL(trace.finalDestination).hostname)) {
+            result.status = 'rate-limited';
+            rateLimited += 1;
+        }
+    }
+    return rateLimited ? {...report, unverified: report.unverified - rateLimited, rateLimited} : report;
 }
 
 export async function runExternalCheck(urls, options) {
