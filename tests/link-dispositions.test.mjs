@@ -178,7 +178,7 @@ test('seeded production entry point requests every URL and reports the three dis
         import {runCollectedExternalCheck} from ${JSON.stringify(moduleUrl)};
         const blocked=new Set(['https://www.redbubble.com/people/koltregaskes','https://x.com/koltregaskespho','https://www.instagram.com/koltregaskes']);
         const requested=[];
-        const report=await runCollectedExternalCheck({today:'2026-11-16',
+        const report=await runCollectedExternalCheck({today:'2026-12-19',
             resolveHost:async()=>[{address:'93.184.216.34'}],
             fetchImpl:async url=>{requested.push(url);
                 return new Response(null,{status:url==='https://www.instagram.com/koltregaskes'?429:blocked.has(url)?403:200});}});
