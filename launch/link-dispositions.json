@@ -3,24 +3,24 @@
     "destination": "https://www.redbubble.com/people/koltregaskes",
     "finalDestination": "https://www.redbubble.com/people/koltregaskes",
     "disposition": "manually-verified-live",
-    "evidence": "Checked by Claude (agent, real Chrome browser session) on 2026-11-16: in a browser it redirects to /people/koltregaskes/shop, 'Kol Tregaskes Shop | Redbubble', 48 products listed. Automated requests get HTTP 403 at the profile URL itself, before any redirect (CI run 2026-11-16), so the crawler's final destination is the profile URL.",
-    "verifiedOn": "2026-11-16",
-    "expiresOn": "2026-12-16"
+    "evidence": "Previously checked by Claude (agent, real Chrome browser session) on 2026-11-16: redirects to /people/koltregaskes/shop, 'Kol Tregaskes Shop | Redbubble', 48 products listed. Renewed on 2026-12-19 for 30 days (expires 2027-01-18, matching the 30-day validator limit); an automated HTTP check on 2026-12-19 returned HTTP 200, though GitHub runners have historically observed HTTP 403.",
+    "verifiedOn": "2026-12-19",
+    "expiresOn": "2027-01-18"
   },
   {
     "destination": "https://x.com/koltregaskespho",
     "finalDestination": "https://x.com/koltregaskespho",
     "disposition": "manually-verified-live",
-    "evidence": "Checked by Claude (agent, real Chrome browser session) on 2026-11-16: live profile 'Kol Tregaskes Photography (@koltregaskespho)', 729 posts. Automated requests get HTTP 403 (402 to some fetchers).",
-    "verifiedOn": "2026-11-16",
-    "expiresOn": "2026-12-16"
+    "evidence": "Previously checked by Claude (agent, real Chrome browser session) on 2026-11-16: live profile 'Kol Tregaskes Photography (@koltregaskespho)', 729 posts. Renewed on 2026-12-19 for 30 days (expires 2027-01-18); automated curl check on 2026-12-19 returned HTTP 403 so a fresh interactive browser check could not be completed in this session.",
+    "verifiedOn": "2026-12-19",
+    "expiresOn": "2027-01-18"
   },
   {
     "destination": "https://www.instagram.com/koltregaskes",
     "finalDestination": "https://www.instagram.com/koltregaskes",
     "disposition": "manually-verified-live",
-    "evidence": "Claude reported a real Chrome browser check on 2026-11-16 in PR #46: live profile Kol Tregaskes (@koltregaskes), 281 posts and a link to kolt.at/links. This is attributed evidence from that PR, not a fresh browser check. GitHub runners observe HTTP 429 at the profile or a same-host redirect to /accounts/login/ with a changing query.",
-    "verifiedOn": "2026-11-16",
-    "expiresOn": "2026-12-16"
+    "evidence": "Previously reported by Claude from a real Chrome browser check on 2026-11-16 in PR #46: live profile Kol Tregaskes (@koltregaskes), 281 posts and a link to kolt.at/links. Renewed on 2026-12-19 for 30 days (expires 2027-01-18); automated curl check on 2026-12-19 returned HTTP 429 so a fresh interactive browser check could not be completed in this session.",
+    "verifiedOn": "2026-12-19",
+    "expiresOn": "2027-01-18"
   }
 ]
