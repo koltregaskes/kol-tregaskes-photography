@@ -17,7 +17,7 @@ REPO="${GITHUB_REPOSITORY:?GITHUB_REPOSITORY is required}"
 OWNER="${GITHUB_REPOSITORY_OWNER:-${REPO%%/*}}"
 DEADLINE_SECONDS="${PUBLISH_GATE_TIMEOUT_SECONDS:-1800}"
 
-if [ -n "$(git status --porcelain)" ]; then
+if [ -n "$(git status --porcelain --untracked-files=no)" ]; then
   echo "Refusing to publish with uncommitted changes." >&2
   exit 1
 fi
