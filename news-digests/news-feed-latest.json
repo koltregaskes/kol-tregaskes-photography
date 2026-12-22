@@ -1,6 +1,169 @@
 {
-  "generated": "2026-11-15T12:44:57.496Z",
+  "generated": "2026-12-22T19:36:18.188Z",
   "site": "Kol Tregaskes Photography",
-  "article_count": 0,
-  "articles": []
+  "acquisition": {
+    "status": "healthy",
+    "attempted": 2,
+    "succeeded": 2,
+    "failed": 0,
+    "sources": [
+      {
+        "id": "gimp-news",
+        "name": "GIMP News",
+        "required": false,
+        "outcome": "success"
+      },
+      {
+        "id": "wikimedia-diff-photography",
+        "name": "Wikimedia Diff (Photography)",
+        "required": false,
+        "outcome": "success"
+      }
+    ],
+    "configured": 2
+  },
+  "newest_source_at": "2026-12-15T14:00:00.000Z",
+  "article_count": 10,
+  "articles": [
+    {
+      "title": "30 million readers in 14 months: what happened after WMBD brought Bangladesh’s government photo archive to Commons",
+      "url": "https://diff.wikimedia.org/2026/12/15/30-million-readers-in-14-months-what-happened-after-wmbd-brought-bangladeshs-government-photo-archive-to-commons/",
+      "source": "Wikimedia Diff (Photography)",
+      "tags": [
+        "photography"
+      ],
+      "matching_tags": [
+        "photography"
+      ],
+      "importance": 0.4,
+      "date": "2026-12-15T14:00:00.000Z",
+      "category": ""
+    },
+    {
+      "title": "Development Update - Shape Tool",
+      "url": "https://www.gimp.org/news/2026/11/29/dev-update-shape-tool/",
+      "source": "GIMP News",
+      "tags": [
+        "photo_editing"
+      ],
+      "matching_tags": [
+        "photo_editing"
+      ],
+      "importance": 0.4,
+      "date": "2026-11-28T23:00:00.000Z",
+      "category": ""
+    },
+    {
+      "title": "Improved Graphical User Interface testing",
+      "url": "https://www.gimp.org/news/2026/11/16/gimp-ui-tests/",
+      "source": "GIMP News",
+      "tags": [
+        "photo_editing"
+      ],
+      "matching_tags": [
+        "photo_editing"
+      ],
+      "importance": 0.4,
+      "date": "2026-11-15T23:00:00.000Z",
+      "category": ""
+    },
+    {
+      "title": "GIMP 3.2.8 Released",
+      "url": "https://www.gimp.org/news/2026/11/02/gimp-3-2-8-released/",
+      "source": "GIMP News",
+      "tags": [
+        "photo_editing"
+      ],
+      "matching_tags": [
+        "photo_editing"
+      ],
+      "importance": 0.4,
+      "date": "2026-11-01T23:00:00.000Z",
+      "category": ""
+    },
+    {
+      "title": "Wikipedia Sent Us",
+      "url": "https://diff.wikimedia.org/2026/10/24/wikipedia-sent-us/",
+      "source": "Wikimedia Diff (Photography)",
+      "tags": [
+        "photography"
+      ],
+      "matching_tags": [
+        "photography"
+      ],
+      "importance": 0.4,
+      "date": "2026-10-24T07:00:00.000Z",
+      "category": ""
+    },
+    {
+      "title": "Capturing essences with Bolivian Wikimedians",
+      "url": "https://diff.wikimedia.org/2026/10/02/capturing-essences-with-bolivian-wikimedians/",
+      "source": "Wikimedia Diff (Photography)",
+      "tags": [
+        "photography"
+      ],
+      "matching_tags": [
+        "photography"
+      ],
+      "importance": 0.4,
+      "date": "2026-10-02T16:00:00.000Z",
+      "category": ""
+    },
+    {
+      "title": "Interview with Liam Quin",
+      "url": "https://www.gimp.org/news/2026/10/01/liam-quin-interview-lgm2017/",
+      "source": "GIMP News",
+      "tags": [
+        "photo_editing"
+      ],
+      "matching_tags": [
+        "photo_editing"
+      ],
+      "importance": 0.4,
+      "date": "2026-09-30T22:00:00.000Z",
+      "category": ""
+    },
+    {
+      "title": "After the storm, the shoots are more photogenic",
+      "url": "https://diff.wikimedia.org/2026/09/26/after-the-storm-the-shoots-are-more-photogenic/",
+      "source": "Wikimedia Diff (Photography)",
+      "tags": [
+        "photography"
+      ],
+      "matching_tags": [
+        "photography"
+      ],
+      "importance": 0.4,
+      "date": "2026-09-26T09:00:00.000Z",
+      "category": ""
+    },
+    {
+      "title": "My Wiki Birthday: My Journey as a Volunteer with Wikimedistas de Bolivia",
+      "url": "https://diff.wikimedia.org/2026/09/24/my-wiki-birthday-my-journey-as-a-volunteer-with-wikimedistas-de-bolivia/",
+      "source": "Wikimedia Diff (Photography)",
+      "tags": [
+        "photography"
+      ],
+      "matching_tags": [
+        "photography"
+      ],
+      "importance": 0.4,
+      "date": "2026-09-24T16:00:00.000Z",
+      "category": ""
+    },
+    {
+      "title": "GIMP 3.2.6 Released",
+      "url": "https://www.gimp.org/news/2026/09/10/gimp-3-2-6-released/",
+      "source": "GIMP News",
+      "tags": [
+        "photo_editing"
+      ],
+      "matching_tags": [
+        "photo_editing"
+      ],
+      "importance": 0.4,
+      "date": "2026-09-09T22:00:00.000Z",
+      "category": ""
+    }
+  ]
 }
