@@ -8,14 +8,6 @@
     "expiresOn": "2027-01-18"
   },
   {
-    "destination": "https://x.com/koltregaskespho",
-    "finalDestination": "https://x.com/koltregaskespho",
-    "disposition": "manually-verified-live",
-    "evidence": "Previously checked by Claude (agent, real Chrome browser session) on 2026-11-16: live profile 'Kol Tregaskes Photography (@koltregaskespho)', 729 posts. Renewed on 2026-12-19 for 30 days (expires 2027-01-18); automated curl check on 2026-12-19 returned HTTP 403 so a fresh interactive browser check could not be completed in this session.",
-    "verifiedOn": "2026-12-19",
-    "expiresOn": "2027-01-18"
-  },
-  {
     "destination": "https://www.instagram.com/koltregaskes",
     "finalDestination": "https://www.instagram.com/koltregaskes",
     "disposition": "manually-verified-live",

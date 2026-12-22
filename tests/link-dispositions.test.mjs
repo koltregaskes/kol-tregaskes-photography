@@ -172,25 +172,28 @@ test('matching uses complete normalised URLs while reports redact queries', asyn
     assert.equal(externalCrawlExitCode(mismatch), 2);
 });
 
-test('seeded production entry point requests every URL and reports the three dispositions separately', () => {
+test('seeded production entry point requests every URL and reports reachable and dispositioned links separately', () => {
     const moduleUrl = new URL('../scripts/check-external-links.mjs', import.meta.url).href;
     const source = `import assert from 'node:assert/strict';
         import {runCollectedExternalCheck} from ${JSON.stringify(moduleUrl)};
-        const blocked=new Set(['https://www.redbubble.com/people/koltregaskes','https://x.com/koltregaskespho','https://www.instagram.com/koltregaskes']);
+        const blocked=new Set(['https://www.redbubble.com/people/koltregaskes','https://www.instagram.com/koltregaskes']);
         const requested=[];
         const report=await runCollectedExternalCheck({today:'2026-12-19',
             resolveHost:async()=>[{address:'93.184.216.34'}],
             fetchImpl:async url=>{requested.push(url);
                 return new Response(null,{status:url==='https://www.instagram.com/koltregaskes'?429:blocked.has(url)?403:200});}});
-        assert.ok(report.destinations>=3);assert.equal(report.reachable,report.destinations-3);
-        assert.equal(report.acceptedByDisposition,3);assert.equal(report.observedUnverified,3);
+        assert.ok(report.destinations>=3);assert.equal(report.reachable,report.destinations-2);
+        assert.equal(report.acceptedByDisposition,2);assert.equal(report.observedUnverified,2);
         assert.equal(report.unverified,0);assert.equal(requested.length,report.destinations);
         for(const url of blocked)assert.ok(requested.includes(url));`;
     const result = spawnSync(process.execPath, ['--input-type=module', '-e', source], {encoding: 'utf8'});
     assert.equal(result.status, 0, result.stderr);
     const report = JSON.parse(result.stdout.split('\n')[0]);
-    assert.equal(report.dispositionedDestinations.length, 3);
-    assert.equal(result.stdout.match(/ACCEPTED BY DISPOSITION:/g)?.length, 3);
+    assert.equal(report.dispositionedDestinations.length, 2);
+    const xProfile = report.results.find(result => result.destination === 'https://x.com/koltregaskespho');
+    assert.equal(xProfile?.status, 'reachable');
+    assert.equal(xProfile.http, 200);
+    assert.equal(result.stdout.match(/ACCEPTED BY DISPOSITION:/g)?.length, 2);
 });
 
 test('hanging DNS with zero fetches is never dispositionable', async () => {
