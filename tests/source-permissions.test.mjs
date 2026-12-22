@@ -104,15 +104,23 @@ test('both routed and archived public cards use the registry; history bytes are 
   assert.equal(app.articles.length, 0)
 })
 
-test('production registry covers exactly the audit labels and grants no excerpt or image reuse', () => {
+test('production registry preserves archive restrictions and limits routed sources to headlines and links', () => {
   const doc = JSON.parse(fs.readFileSync('launch/source-permissions.json'))
   const current = policy.compileRegistry(doc)
-  assert.equal(current.size, 40)
-  assert.equal(doc.sources.filter(e => e.status === 'permitted').length, 0)
+  const routed = new Set(['GIMP News', 'Wikimedia Diff (Photography)'])
+  const archive = doc.sources.filter(e => !routed.has(e.label))
+  assert.equal(archive.length, 40)
+  assert.ok(archive.every(e => e.endpoints.length === 0 && e.status !== 'permitted'))
+  for (const label of routed) {
+    const entry = current.get(label)
+    assert.equal(entry.status, 'permitted')
+    assert.equal(entry.endpoints.length, 1)
+    assert.deepEqual(entry.permitted_fields, ['headline', 'link'])
+  }
   assert.equal(current.get('DPReview').status, 'excluded')
   assert.equal(current.get('Digital Camera World').status, 'excluded')
   assert.equal(current.get('Fstoppers').status, 'link-only')
-  assert.ok(doc.sources.every(e => e.endpoints.length === 0 && e.max_excerpt_length === 0))
+  assert.ok(doc.sources.every(e => e.max_excerpt_length === 0 && e.permitted_fields.every(field => ['headline', 'link'].includes(field))))
 })
 
 test('real routed loader filters only sanitised fields and preserves both date provenances', async () => {

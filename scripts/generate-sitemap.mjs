@@ -7,13 +7,10 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 const scriptDir = path.dirname(fileURLToPath(import.meta.url));
 const repoRoot = path.resolve(scriptDir, '..');
 const baseUrl = 'https://koltregaskesphotography.com';
-const newsContent = ['news-app.js', 'news-digests/index.json', 'news-digests/news-feed-latest.json',
-  ':(glob)news-digests/digest-*.md'];
-
 const pages = [
   { file: 'index.html', loc: '/' },
-  { file: 'news.html', loc: '/news.html', content: newsContent },
-  { file: 'topics.html', loc: '/topics.html', content: newsContent },
+  { file: 'news.html', loc: '/news.html' },
+  { file: 'topics.html', loc: '/topics.html' },
   { file: 'blog.html', loc: '/blog.html' },
   { file: 'blog-welcome.html', loc: '/blog-welcome.html' },
   { file: 'about.html', loc: '/about.html' },
@@ -21,31 +18,33 @@ const pages = [
   { file: 'privacy.html', loc: '/privacy.html' }
 ];
 
-export function buildSitemap(root = repoRoot, { gallery = false } = {}) {
-  const routes = gallery ? [
-    { file: 'index.html', loc: '/', content: ['portfolio'] },
-    ...pages.slice(1),
-    { file: 'gallery.html', loc: '/gallery.html', content: ['portfolio'] }
-  ] : pages;
-  const blocks = routes.map(({ file, loc, content = [] }) => {
-    const date = execFileSync('git', ['log', '-1', '--format=%cs', '--', file, ...content], {
-      cwd: root,
-      encoding: 'utf8'
-    }).trim();
-    if (!date) throw new Error(`No Git history for ${file}. Commit the page and build with full history.`);
+function getLatestDigestDate(root) {
+  const digestNames = fs.readdirSync(path.join(root, 'news-digests'), { withFileTypes: true })
+    .filter((entry) => entry.isFile() && /^digest-\d{4}-\d{2}-\d{2}\.md$/.test(entry.name))
+    .map((entry) => entry.name)
+    .sort((left, right) => right.localeCompare(left));
 
-    return [
-      '  <url>',
-      `    <loc>${baseUrl}${loc}</loc>`,
-      `    <lastmod>${date}</lastmod>`,
-      '  </url>'
-    ].join('\n');
-  });
+  return digestNames[0]?.slice('digest-'.length, 'digest-YYYY-MM-DD'.length) || null;
+}
+
+export function buildSitemap(root = repoRoot, { gallery = false } = {}) {
+  const latestDigestDate = getLatestDigestDate(root);
+  const routes = gallery ? [...pages, { file: 'gallery.html', loc: '/gallery.html' }] : pages;
+  // Only emit a date backed by published content. Git and checkout timestamps
+  // can change between generation and CI without any content change.
+  const urlBlocks = routes.map((page) => [
+    '  <url>',
+    `    <loc>${baseUrl}${page.loc}</loc>`,
+    ...(page.file === 'news.html' && latestDigestDate
+      ? [`    <lastmod>${latestDigestDate}</lastmod>`]
+      : []),
+    '  </url>'
+  ].join('\n'));
 
   return [
     '<?xml version="1.0" encoding="UTF-8"?>',
     '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">',
-    ...blocks,
+    ...urlBlocks,
     '</urlset>',
     ''
   ].join('\n');
@@ -55,12 +54,9 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
   const sitemapPath = path.join(repoRoot, 'sitemap.xml');
   const sitemap = buildSitemap();
   if (process.argv.includes('--check')) {
-    // The tracked snapshot can predate a squash merge or digest commit.
-    // Pages builds write fresh dates directly from the deployed commit's history.
-    const shape = (xml) => xml.replace(/\r\n/g, '\n')
-      .replace(/<lastmod>\d{4}-\d{2}-\d{2}<\/lastmod>/g, '<lastmod/>');
-    if (shape(fs.readFileSync(sitemapPath, 'utf8')) !== shape(sitemap)) {
-      throw new Error('Sitemap routes or markup are out of date. Run npm run sitemap:update.');
+    // Normalise CRLF so a Windows checkout (core.autocrlf=true) compares equal.
+    if (fs.readFileSync(sitemapPath, 'utf8').replace(/\r\n/g, '\n').trim() !== sitemap.trim()) {
+      throw new Error('sitemap.xml is out of date. Run `npm run sitemap:update`.');
     }
   } else {
     fs.writeFileSync(sitemapPath, sitemap, 'utf8');

@@ -1,0 +1,33 @@
+{
+  "sites": {
+    "kol-tregaskes-photography": {
+      "name": "Kol Tregaskes Photography",
+      "include_tags": [
+        "photography",
+        "camera",
+        "photo_editing",
+        "lightroom",
+        "photoshop",
+        "capture_one",
+        "photography_ai",
+        "camera_release",
+        "lens",
+        "photography_technique",
+        "photography_business"
+      ],
+      "exclude_tags": [
+        "crypto",
+        "crypto_trading",
+        "crypto_defi",
+        "crypto_regulation",
+        "game_release",
+        "game_event",
+        "game_review",
+        "game_preview",
+        "gaming_platform"
+      ],
+      "min_importance_score": 0.4,
+      "max_articles_per_run": 10
+    }
+  }
+}

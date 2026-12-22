@@ -1,9 +1,11 @@
 import fs from 'node:fs/promises';
 import {crawlExitCode} from './link-crawl-acceptance.mjs';
+import {instagramProfile, isInstagramLoginWall} from './external-link-policy.mjs';
 
 const fields = ['destination', 'finalDestination', 'disposition', 'evidence', 'verifiedOn', 'expiresOn'];
 const dayMs = 86400000;
 const denialStatuses = new Set([401, 402, 403, 429]);
+const photographyXProfile = 'https://x.com/koltregaskespho';
 
 export function normaliseDestination(value) {
     try {
@@ -70,15 +72,34 @@ export function applyDispositions(report, urls, {dispositions = [], dispositionL
             result.finalFetchSent = trace.finalFetchSent;
             result.stayedOnStartingHost = trace.stayedOnStartingHost;
         }
+        if (!entry || !trace?.finalFetchSent || !trace.stayedOnStartingHost) continue;
+        const photographyX = destination === photographyXProfile;
+        const directPhotographyX = photographyX && entry.finalDestination === photographyXProfile &&
+            trace.finalDestination === photographyXProfile && trace.redirectCount === 0;
+        // The same profile has returned both 200 and 403 from GitHub's crawler.
+        if (directPhotographyX && result.status === 'reachable' && result.http === 200) {
+            used.add(destination);
+            continue;
+        }
         // An ordinary outage, missing DNS answer, incomplete HTML or skipped
         // crawl coverage is not a bot denial or a timed-out check.
-        if (!entry || result.status !== 'unverified' || !trace?.finalFetchSent || !trace.stayedOnStartingHost ||
-            normaliseDestination(trace.finalDestination) !== entry.finalDestination ||
-            !(denialStatuses.has(result.http) || result.timeout === true)) continue;
+        if (result.status !== 'unverified') continue;
+        const instagram = destination === instagramProfile;
+        const loginWall = instagram && entry.finalDestination === instagramProfile &&
+            isInstagramLoginWall(destination, trace.finalDestination, trace.redirectCount) &&
+            (result.http >= 200 && result.http < 300 || denialStatuses.has(result.http));
+        const directRateLimit = instagram && entry.finalDestination === instagramProfile &&
+            trace.finalDestination === instagramProfile && trace.redirectCount === 0 && result.http === 429;
+        const photographyXDenial = directPhotographyX && result.http === 403;
+        const exactMatch = !instagram && !photographyX && normaliseDestination(trace.finalDestination) === entry.finalDestination &&
+            (denialStatuses.has(result.http) || result.timeout === true);
+        if (!(loginWall || directRateLimit || photographyXDenial || exactMatch)) continue;
         used.add(destination);
         result.observedStatus = 'unverified';
         result.status = 'accepted-by-disposition';
+        if (instagram) result.dispositionReason = loginWall ? 'bot login wall' : 'bot rate limit';
         dispositionedDestinations.push({destination: result.destination, finalDestination: result.finalDestination,
+            ...(instagram ? {reason: result.dispositionReason} : {}),
             verifiedOn: entry.verifiedOn, expiresOn: entry.expiresOn,
             ...(result.http ? {http: result.http} : {timeout: true})});
     }

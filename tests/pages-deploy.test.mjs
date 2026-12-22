@@ -96,7 +96,7 @@ test('pages.yml deploys after every finished refresh on main, with least privile
   assert.match(refresh, /^name: Refresh routed feed$/m)
 })
 
-test('the Pages build uses Git dates and keeps GoatCounter and its disclosure in sync', t => {
+test('the Pages build dates the news route from the digest and keeps GoatCounter and its disclosure in sync', t => {
   const root = tmp(t)
   const baseline = path.join(root, 'default')
   const analytics = path.join(root, 'analytics')
@@ -107,9 +107,9 @@ test('the Pages build uses Git dates and keeps GoatCounter and its disclosure in
   run(analytics, 'ktp-test')
   const read = (output, file) => fs.readFileSync(path.join(output, file), 'utf8')
 
-  const lastmod = execFileSync('git', ['log', '-1', '--format=%cs', '--', 'index.html'], { encoding: 'utf8' }).trim()
+  const digest = fs.readdirSync('news-digests').filter(name => /^digest-\d{4}-\d{2}-\d{2}\.md$/.test(name)).sort().at(-1)
   assert.ok(read(baseline, 'sitemap.xml').includes(
-    `<loc>https://koltregaskesphotography.com/</loc>\n    <lastmod>${lastmod}</lastmod>`
+    `<loc>https://koltregaskesphotography.com/news.html</loc>\n    <lastmod>${digest.slice(7, 17)}</lastmod>`
   ))
   assert.doesNotMatch(read(baseline, 'index.html'), /goatcounter|gc\.zgo\.at/)
   assert.match(read(baseline, 'privacy.html'), /currently runs without analytics/)

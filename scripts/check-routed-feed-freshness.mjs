@@ -14,7 +14,7 @@ import { fileURLToPath, pathToFileURL } from 'node:url'
 const FEED_PATH = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', 'news-digests', 'news-feed-latest.json')
 const WARN_AFTER_DAYS = 1
 const HARD_MAX_DAYS = 3
-const MISSING_SOURCE = 'The 05:15 UTC refresh fetches every source in the shared news sources.json and commits this file after a successful fetch, including an empty article list when nothing matches. Partial source failures warn by name. At least half of sources failing, any required source failing, zero configured sources or invalid configuration prevents refresh and preserves the last feed. This check means the committed feed was not replaced. Shared routing lists Kol Tregaskes Photography as a destination (sites/kol-tregaskes-photography/news-digests).'
+const MISSING_SOURCE = 'The 05:15 UTC refresh uses the site catalogue at scripts/routed-feed/config/sources.json and fetches endpoints reviewed in launch/source-permissions.json. It commits a fresh file even when a successful fetch yields no matching articles. Insufficient coverage preserves the previous feed. Check the refresh run for source and configuration errors.'
 
 export function assessRoutedFeedFreshness(feed, now = new Date()) {
   if (!feed || typeof feed !== 'object' || !Array.isArray(feed.articles)) {

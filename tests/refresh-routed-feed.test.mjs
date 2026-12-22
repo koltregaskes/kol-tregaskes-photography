@@ -279,16 +279,51 @@ test('a non-retryable HTTP response fails immediately and names the source', asy
   assert.equal(fs.existsSync(outputPath), false)
 })
 
-test('the refresh workflow fetches the shared config and commits only the feed', () => {
+test('the production catalogue routes reviewed photography headlines and links', async () => {
+  const replies = new Map([
+    ['https://www.gimp.org/feeds/rss.xml', 'https://www.gimp.org/news/test-release/'],
+    ['https://diff.wikimedia.org/tag/photography/feed/', 'https://diff.wikimedia.org/test-photo-contest/'],
+  ])
+  const fetched = []
+  const result = await refreshRoutedFeed({
+    pipelineDir: path.join(import.meta.dirname, '..', 'scripts', 'routed-feed'),
+    now: new Date('2026-12-05T05:15:00Z'),
+    write: false,
+    retries: 1,
+    fetchImpl: async (url, options) => {
+      assert.equal(options.redirect, 'error')
+      fetched.push(url)
+      assert.ok(replies.has(url), 'Unexpected acquisition endpoint: ' + url)
+      return new Response(`<rss><channel><item>
+        <title>Photography news</title><link>${replies.get(url)}</link>
+        <pubDate>Fri, 04 Dec 2026 12:00:00 GMT</pubDate>
+        <description>Publisher body text</description>
+        <enclosure url="https://example.com/photo.jpg" type="image/jpeg" />
+      </item></channel></rss>`)
+    },
+  })
+
+  assert.deepEqual(fetched, [...replies.keys()])
+  assert.equal(result.coverage.configured, replies.size)
+  assert.equal(result.coverage.status, 'healthy')
+  assert.equal(result.feed.article_count, 2)
+  assert.deepEqual(result.feed.articles.map(article => ({
+    source: article.source, title: article.title, link: article.url, tags: article.matching_tags,
+  })), [
+    { source: 'Wikimedia Diff (Photography)', title: 'Photography news', link: replies.get(fetched[1]), tags: ['photography'] },
+    { source: 'GIMP News', title: 'Photography news', link: replies.get(fetched[0]), tags: ['photo_editing'] },
+  ])
+  const published = JSON.parse(JSON.stringify(result.feed))
+  assert.ok(published.articles.every(article => !('summary' in article) && !('image' in article)))
+})
+
+test('the refresh workflow uses the site catalogue and commits only the feed', () => {
   const workflow = fs.readFileSync(
     path.join(import.meta.dirname, '..', '.github', 'workflows', 'refresh-routed-feed.yml'),
     'utf8',
   )
   assert.match(workflow, /cron: '15 5 \* \* \*'/)
-  assert.match(workflow, /repository: koltregaskes\/ai-resource-hub/)
-  assert.match(workflow, /shared\/website-tools\/pipelines\/news/)
-  assert.match(workflow, /persist-credentials: false/)
-  assert.match(workflow, /node scripts\/refresh-routed-feed\.mjs --pipeline/)
+  assert.match(workflow, /run: node scripts\/refresh-routed-feed\.mjs --pipeline scripts\/routed-feed\s*$/m)
   assert.match(workflow, /git add -- news-digests\/news-feed-latest.json/)
   assert.doesNotMatch(workflow, /git add -A|git add \./)
   assert.doesNotMatch(workflow, /actions\/deploy-pages@/)
