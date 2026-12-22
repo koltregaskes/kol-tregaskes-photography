@@ -331,7 +331,7 @@ test('the refresh workflow uses the site catalogue and commits only the feed', (
   assert.doesNotMatch(workflow, /id-token: write/)
   assert.doesNotMatch(workflow, /gh api --method POST/)
   assert.doesNotMatch(workflow, /pages\/builds/)
-  assert.ok(workflow.indexOf('Validate before publishing') < workflow.indexOf('Push the refreshed feed'))
+  assert.ok(workflow.indexOf('Validate before publishing') < workflow.indexOf('Publish the refreshed feed through the release gate'))
   assert.doesNotMatch(workflow, /secrets\.[A-Z0-9_]*(?:PAT|TOKEN)/)
 })
 
