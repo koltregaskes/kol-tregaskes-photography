@@ -82,7 +82,7 @@ test('pages.yml deploys after every finished refresh on main, with least privile
   assert.match(trigger, /workflows: \["Refresh routed feed"\]/)
   assert.match(trigger, /types: \[completed\]/)
   assert.match(trigger, /branches: \["main"\]/)
-  assert.match(pages, /uses: actions\/checkout@v\d+\s+with:\s+ref: main/)
+  assert.match(pages, /uses: actions\/checkout@v\d+\s+with:\s+ref: \$\{\{ github\.ref == 'refs\/heads\/main' && 'main' \|\| github\.ref \}\}/)
   assert.match(pages, /contains\(fromJSON\('\["success", "failure"\]'\), github\.event\.workflow_run\.conclusion\)/)
   assert.match(pages, /node scripts\/build-public\.mjs --output "\$RUNNER_TEMP\/_site"/)
   assert.match(pages, /chmod -R \+rX "\$RUNNER_TEMP\/_site"/)
