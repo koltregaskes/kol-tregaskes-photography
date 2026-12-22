@@ -11,6 +11,16 @@ on:
   push:
     branches: ["main"]
   workflow_dispatch:
+    inputs:
+      gate_probe:
+        description: Rehearsal that never publishes. "broken" empties the built home page.
+        type: choice
+        options: [none, broken]
+        default: none
+      skip_gate:
+        description: Emergency only. Deploy without the release gate.
+        type: boolean
+        default: false
   # Feed refreshes push with GITHUB_TOKEN, which does not start push-triggered
   # workflows, so deploy when the refresh workflow finishes on main.
   workflow_run:
@@ -22,7 +32,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: "pages"
+  group: ${{ github.ref == 'refs/heads/main' && inputs.gate_probe != 'broken' && 'pages' || format('pages-rehearsal-{0}-{1}', github.ref, inputs.gate_probe) }}
   cancel-in-progress: false
 
 jobs:
@@ -32,10 +42,10 @@ jobs:
     if: github.event_name != 'workflow_run' || contains(fromJSON('["success", "failure"]'), github.event.workflow_run.conclusion)
     runs-on: ubuntu-latest
     steps:
-      - name: Checkout main
+      - name: Checkout
         uses: actions/checkout@v6
         with:
-          ref: main
+          ref: ${{ github.ref == 'refs/heads/main' && 'main' || github.ref }}
 
       - uses: actions/setup-node@v6
         with:
@@ -61,6 +71,46 @@ jobs:
           test -f .well-known/security.txt
           test -f news-digests/news-feed-latest.json
 
+      - name: Break the artifact for a rehearsal
+        if: inputs.gate_probe == 'broken'
+        run: ': > "$RUNNER_TEMP/_site/index.html"'
+
+      - name: Record that the release gate was skipped
+        if: inputs.skip_gate
+        run: echo "::warning title=Release gate::Skipped by ${{ github.actor }} for this run"
+
+      - name: Checkout shared release gate
+        if: ${{ !inputs.skip_gate }}
+        uses: actions/checkout@v6
+        with:
+          repository: koltregaskes/ai-resource-hub
+          ref: 1f7d4d007fcfe95c028ded1369126719a62a2664
+          path: .release-gate
+          sparse-checkout: shared/website-tools/release-gate
+          sparse-checkout-cone-mode: true
+          persist-credentials: false
+
+      # Stale data warns here: holding the deploy would keep even older data live.
+      - name: Gate the Pages artifact
+        if: ${{ !inputs.skip_gate }}
+        timeout-minutes: 5
+        run: >
+          node .release-gate/shared/website-tools/release-gate/gate.mjs
+          --site kol-tregaskes-photography
+          --dir "$RUNNER_TEMP/_site"
+          --stale warn
+          --report release-gate-report.json
+
+      - name: Upload release gate report
+        if: always() && !inputs.skip_gate
+        continue-on-error: true
+        uses: actions/upload-artifact@v6
+        with:
+          name: release-gate-report
+          path: release-gate-report.json
+          if-no-files-found: ignore
+          overwrite: true
+
       - name: Setup Pages
         uses: actions/configure-pages@v6
 
@@ -83,6 +133,7 @@ jobs:
 
   deploy:
     needs: build
+    if: github.ref == 'refs/heads/main' && inputs.gate_probe != 'broken'
     runs-on: ubuntu-latest
     permissions:
       pages: write
@@ -94,3 +145,22 @@ jobs:
       - name: Deploy to GitHub Pages
         id: deployment
         uses: actions/deploy-pages@v5
+
+  # Other branches never publish. This stands in for deploy and proves the
+  # artifact that passed the gate is complete and servable.
+  rehearse:
+    if: github.ref != 'refs/heads/main' || inputs.gate_probe == 'broken'
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: github-pages
+      - name: Serve the deployable artifact
+        run: |
+          mkdir site
+          tar -xf artifact.tar -C site
+          python3 -m http.server 8765 --bind 127.0.0.1 --directory site &
+          sleep 2
+          curl -sf -o /dev/null http://127.0.0.1:8765/
+          echo "Rehearsal deploy OK: $(find site -type f | wc -l) files, not published."
