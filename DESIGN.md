@@ -87,10 +87,10 @@ Renaming to the v4 tokens (`--surface`, `--text-2`, `--text-3`) is a later tidy-
 ## 4. Typography
 
 ```html
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;1,300;1,400&family=Hanken+Grotesk:wght@300..600&family=DM+Mono:wght@400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/fonts/fonts.css">
 ```
+
+Fonts are self-hosted latin woff2 subsets in `assets/fonts/` (generated from the Google Fonts css2 request; see `assets/fonts/fonts.css` for the exact families and weight ranges).
 
 | Voice | Family | Weights | Use |
 |---|---|---|---|
