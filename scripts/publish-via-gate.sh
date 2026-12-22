@@ -17,6 +17,11 @@ REPO="${GITHUB_REPOSITORY:?GITHUB_REPOSITORY is required}"
 OWNER="${GITHUB_REPOSITORY_OWNER:-${REPO%%/*}}"
 DEADLINE_SECONDS="${PUBLISH_GATE_TIMEOUT_SECONDS:-1800}"
 
+if [ -n "$(git status --porcelain)" ]; then
+  echo "Refusing to publish with uncommitted changes." >&2
+  exit 1
+fi
+
 git config user.name "github-actions[bot]" 2>/dev/null || true
 git config user.email "41898282+github-actions[bot]@users.noreply.github.com" 2>/dev/null || true
 
