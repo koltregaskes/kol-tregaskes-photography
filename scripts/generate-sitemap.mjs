@@ -22,25 +22,6 @@ const pages = [
   { file: 'contact.html', loc: '/contact.html' }
 ];
 
-function formatDate(date) {
-  return date.toISOString().slice(0, 10);
-}
-
-async function getLastModified(filePath) {
-  const result = spawnSync('git', ['log', '-1', '--format=%cs', '--', path.relative(repoRoot, filePath)], {
-    cwd: repoRoot,
-    encoding: 'utf8'
-  });
-
-  if (result.status === 0) {
-    const value = result.stdout.trim();
-    if (value) return value;
-  }
-
-  const stats = await fs.stat(filePath);
-  return formatDate(stats.mtime);
-}
-
 async function getLatestDigestDate() {
   const entries = await fs.readdir(digestDir, { withFileTypes: true });
   const digestNames = entries
@@ -53,18 +34,16 @@ async function getLatestDigestDate() {
 
 async function buildSitemap() {
   const latestDigestDate = await getLatestDigestDate();
-  const urlBlocks = await Promise.all(pages.map(async (page) => {
-    const defaultLastmod = await getLastModified(path.join(repoRoot, page.file));
-    const lastmod = page.file === 'news.html' && latestDigestDate
-      ? latestDigestDate
-      : defaultLastmod;
-    return [
-      '  <url>',
-      `    <loc>${baseUrl}${page.loc}</loc>`,
-      `    <lastmod>${lastmod}</lastmod>`,
-      '  </url>'
-    ].join('\n');
-  }));
+  // Only emit a date backed by published content. Git and checkout timestamps
+  // can change between generation and CI without any content change.
+  const urlBlocks = pages.map((page) => [
+    '  <url>',
+    `    <loc>${baseUrl}${page.loc}</loc>`,
+    ...(page.file === 'news.html' && latestDigestDate
+      ? [`    <lastmod>${latestDigestDate}</lastmod>`]
+      : []),
+    '  </url>'
+  ].join('\n'));
 
   return [
     '<?xml version="1.0" encoding="UTF-8"?>',
