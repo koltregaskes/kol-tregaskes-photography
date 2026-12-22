@@ -93,6 +93,46 @@ test('a now-reachable destination makes its entry unused and fails acceptance', 
     assert.equal(externalCrawlExitCode(report), 2);
 });
 
+const photographyXProfile = 'https://x.com/koltregaskespho';
+
+test('the Photography X profile stays reachable on direct 200 and uses its disposition on direct 403', async () => {
+    const dispositions = [entry({destination: photographyXProfile})];
+    for (const [http, status, reachable, accepted] of [[200, 'reachable', 1, 0], [403, 'accepted-by-disposition', 0, 1]]) {
+        const report = await crawlExternalLinks([photographyXProfile], options(http, {dispositions}));
+        assert.equal(report.results[0].status, status);
+        assert.equal(report.reachable, reachable);
+        assert.equal(report.acceptedByDisposition, accepted);
+        assert.deepEqual(report.dispositionErrors, []);
+        assert.equal(externalCrawlExitCode(report), 0);
+    }
+});
+
+test('the Photography X disposition requires exact, current evidence and permits only direct 200 or 403', async () => {
+    const dispositions = [entry({destination: photographyXProfile})];
+    for (const [http, expected] of [[204, 2], [401, 2], [404, 1], [500, 2]]) {
+        const report = await crawlExternalLinks([photographyXProfile], options(http, {dispositions}));
+        assert.equal(report.acceptedByDisposition, 0);
+        assert.equal(externalCrawlExitCode(report), expected);
+    }
+    for (const [destination, changes] of [
+        [photographyXProfile, {today: '2026-12-16'}],
+        [photographyXProfile, {dispositions: [entry({destination: photographyXProfile, evidence: ' '})]}],
+        [photographyXProfile, {dispositions: [entry({destination: photographyXProfile, finalDestination: 'https://x.com/other'})]}],
+        ['https://x.com/other', {dispositions: [entry({destination: 'https://x.com/other'})]}],
+        [photographyXProfile + '?other=1', {}],
+    ]) {
+        const report = await crawlExternalLinks([destination], options(200, {dispositions, ...changes}));
+        assert.equal(report.acceptedByDisposition, 0);
+        assert.equal(externalCrawlExitCode(report), 2);
+    }
+    const redirected = await crawlExternalLinks([photographyXProfile], options(200, {dispositions,
+        fetchImpl: async url => url === photographyXProfile ?
+            new Response(null, {status: 302, headers: {location: 'https://x.com/other'}}) :
+            new Response(null, {status: 200})}));
+    assert.equal(redirected.reachable, 1);
+    assert.equal(externalCrawlExitCode(redirected), 2);
+});
+
 test('mismatched paths, hosts, trailing slashes and query strings never match', async () => {
     for (const other of [url + '/other', url + '/', url + '?different=1', 'https://other.example.org/checked']) {
         const report = await crawlExternalLinks([other], options());
@@ -178,7 +218,7 @@ test('seeded production entry point requests every URL and reports reachable and
         import {runCollectedExternalCheck} from ${JSON.stringify(moduleUrl)};
         const blocked=new Set(['https://www.redbubble.com/people/koltregaskes','https://www.instagram.com/koltregaskes']);
         const requested=[];
-        const report=await runCollectedExternalCheck({today:'2026-12-19',
+        const report=await runCollectedExternalCheck({today:'2026-12-22',
             resolveHost:async()=>[{address:'93.184.216.34'}],
             fetchImpl:async url=>{requested.push(url);
                 return new Response(null,{status:url==='https://www.instagram.com/koltregaskes'?429:blocked.has(url)?403:200});}});
