@@ -8,6 +8,7 @@ on:
 
 permissions:
   contents: write
+  pull-requests: write
 
 concurrency:
   group: refresh-routed-feed
@@ -58,9 +59,13 @@ jobs:
           git pull --rebase origin "${GITHUB_REF_NAME}"
           echo "committed=true" >> "$GITHUB_OUTPUT"
 
-      - name: Push the refreshed feed
+      # main requires the release-gate check, so bot commits publish through a
+      # gated pull request instead of pushing to main directly (GH006).
+      - name: Publish the refreshed feed through the release gate
         if: steps.commit.outputs.committed == 'true'
-        run: git push origin "HEAD:${GITHUB_REF_NAME}"
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: bash scripts/publish-via-gate.sh "chore: refresh routed news feed" refresh-routed-feed
 
       # pages.yml deploys the allowlisted site when this workflow finishes on
       # main, because GITHUB_TOKEN pushes do not start push-triggered workflows.
