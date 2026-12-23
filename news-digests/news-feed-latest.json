@@ -1,5 +1,5 @@
 {
-  "generated": "2026-12-22T21:57:35.470Z",
+  "generated": "2026-12-23T12:20:35.911Z",
   "site": "Kol Tregaskes Photography",
   "acquisition": {
     "status": "healthy",
@@ -22,9 +22,37 @@
     ],
     "configured": 2
   },
-  "newest_source_at": "2026-12-15T14:00:00.000Z",
+  "newest_source_at": "2026-12-23T09:00:00.000Z",
   "article_count": 10,
   "articles": [
+    {
+      "title": "Wikimedia Kuwait: Documenting Al-Jahra Reserve 2026",
+      "url": "https://diff.wikimedia.org/2026/12/23/wikimedia-kuwait-documenting-al-jahra-reserve-2026/",
+      "source": "Wikimedia Diff (Photography)",
+      "tags": [
+        "photography"
+      ],
+      "matching_tags": [
+        "photography"
+      ],
+      "importance": 0.4,
+      "date": "2026-12-23T09:00:00.000Z",
+      "category": ""
+    },
+    {
+      "title": "WLBR is born: help us fund GIMP!",
+      "url": "https://www.gimp.org/news/2026/12/22/gimp-non-profit-birth-donation-drive/",
+      "source": "GIMP News",
+      "tags": [
+        "photo_editing"
+      ],
+      "matching_tags": [
+        "photo_editing"
+      ],
+      "importance": 0.4,
+      "date": "2026-12-21T23:00:00.000Z",
+      "category": ""
+    },
     {
       "title": "30 million readers in 14 months: what happened after WMBD brought Bangladesh’s government photo archive to Commons",
       "url": "https://diff.wikimedia.org/2026/12/15/30-million-readers-in-14-months-what-happened-after-wmbd-brought-bangladeshs-government-photo-archive-to-commons/",
@@ -135,34 +163,6 @@
       ],
       "importance": 0.4,
       "date": "2026-09-26T09:00:00.000Z",
-      "category": ""
-    },
-    {
-      "title": "My Wiki Birthday: My Journey as a Volunteer with Wikimedistas de Bolivia",
-      "url": "https://diff.wikimedia.org/2026/09/24/my-wiki-birthday-my-journey-as-a-volunteer-with-wikimedistas-de-bolivia/",
-      "source": "Wikimedia Diff (Photography)",
-      "tags": [
-        "photography"
-      ],
-      "matching_tags": [
-        "photography"
-      ],
-      "importance": 0.4,
-      "date": "2026-09-24T16:00:00.000Z",
-      "category": ""
-    },
-    {
-      "title": "GIMP 3.2.6 Released",
-      "url": "https://www.gimp.org/news/2026/09/10/gimp-3-2-6-released/",
-      "source": "GIMP News",
-      "tags": [
-        "photo_editing"
-      ],
-      "matching_tags": [
-        "photo_editing"
-      ],
-      "importance": 0.4,
-      "date": "2026-09-09T22:00:00.000Z",
       "category": ""
     }
   ]
