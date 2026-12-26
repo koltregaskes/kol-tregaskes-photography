@@ -2,6 +2,7 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import fs from 'node:fs'
 import os from 'node:os'
+import { execFileSync } from 'node:child_process'
 import path from 'node:path'
 import { build, publicFiles } from '../scripts/build-public.mjs'
 
@@ -93,4 +94,30 @@ test('pages.yml deploys after every finished refresh on main, with least privile
   assert.match(deploy, /pages: write/)
   assert.match(deploy, /id-token: write/)
   assert.match(refresh, /^name: Refresh routed feed$/m)
+})
+
+test('the Pages build dates the news route from the digest and keeps GoatCounter and its disclosure in sync', t => {
+  const root = tmp(t)
+  const baseline = path.join(root, 'default')
+  const analytics = path.join(root, 'analytics')
+  const run = (output, code) => execFileSync(process.execPath, ['scripts/build-public.mjs', '--output', output], {
+    env: { ...process.env, KTP_GOATCOUNTER_CODE: code }
+  })
+  run(baseline, '')
+  run(analytics, 'ktp-test')
+  const read = (output, file) => fs.readFileSync(path.join(output, file), 'utf8')
+
+  const digest = fs.readdirSync('news-digests').filter(name => /^digest-\d{4}-\d{2}-\d{2}\.md$/.test(name)).sort().at(-1)
+  assert.ok(read(baseline, 'sitemap.xml').includes(
+    `<loc>https://koltregaskesphotography.com/news.html</loc>\n    <lastmod>${digest.slice(7, 17)}</lastmod>`
+  ))
+  assert.doesNotMatch(read(baseline, 'index.html'), /goatcounter|gc\.zgo\.at/)
+  assert.match(read(baseline, 'privacy.html'), /currently runs without analytics/)
+  const html = read(analytics, 'index.html')
+  assert.ok(html.includes("script-src 'self' https://gc.zgo.at/count.js;"))
+  assert.ok(html.includes("connect-src 'self' https://ktp-test.goatcounter.com/count;"))
+  assert.ok(html.includes('data-goatcounter="https://ktp-test.goatcounter.com/count"'))
+  assert.match(read(analytics, 'privacy.html'), /uses GoatCounter to count visits/)
+  assert.doesNotMatch(read(analytics, 'privacy.html'), /currently runs without analytics/)
+  assert.throws(() => run(path.join(root, 'invalid'), 'https://example.com'), /must be a GoatCounter site code/)
 })

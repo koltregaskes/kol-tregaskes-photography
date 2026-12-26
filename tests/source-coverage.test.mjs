@@ -148,7 +148,7 @@ test('archived cards distinguish source day and digest edition, including missin
   assert.equal(cards[1].sourceDate, null)
   assert.equal(cards[2].sourceDate, null)
   assert.match(app.createArticleCard(cards[0]).children[0].innerHTML, /Source: 25 Oct 2026; Digest: 26 Oct 2026/)
-  assert.match(app.createArticleCard(cards[1]).children[0].innerHTML, /Source date unavailable; Digest: 26 Oct 2026/)
+  assert.match(app.createArticleCard(cards[1]).children[0].innerHTML, /<span>Digest: 26 Oct 2026<\/span>/)
   assert.match(app.createArticleCard({ ...cards[0], digestDate: null }).children[0].innerHTML, /Source: 25 Oct 2026/)
   assert.doesNotMatch(app.createArticleCard({ ...cards[0], digestDate: null }).children[0].innerHTML, /Digest:/)
   assert.equal(app.parseSourceDate('29/02/2025'), null)
