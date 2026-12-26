@@ -40,11 +40,16 @@ Check the run from step 4, not just the newest one: a feed refresh or a later me
 read -r RUN
 ```
 
-Then run the rest. The first command must show the merge commit and `success`. The list must show no newer successful run; if it does, stop and check that newer release instead. The artifact is kept one day.
+Then look before downloading anything:
 
 ```sh
 gh run view "$RUN" --json headSha,conclusion
-gh run list --workflow pages.yml --branch main --limit 5
+gh run list --workflow pages.yml --branch main --status success --limit 1 --json databaseId,headSha
+```
+
+**Stop unless** the first shows the merge commit and `success`, and the second shows the same run number and commit. A different number means a newer release has replaced this one: check that one instead. Only then paste (the artifact is kept one day):
+
+```sh
 GOT="$(mktemp -d)"
 LIVE="$(mktemp -d)"
 gh run download "$RUN" --name github-pages --dir "$GOT"
