@@ -4,23 +4,26 @@ A merge to `main` publishes the live site (`.github/workflows/pages.yml`). **Mer
 
 ## 1. Run, in order (Node 24, Python 3)
 
+Run steps 1 and 3 in the same terminal.
+
 ```sh
 npm ci
 npm run build
 node --test tests/*.test.mjs
-node scripts/build-public.mjs --output /tmp/site-$(git rev-parse --short HEAD)
+SITE="/tmp/site-$(git rev-parse --short HEAD)"
+node scripts/build-public.mjs --output "$SITE"
 ```
 
 ## 2. Open a PR; these must be green on the exact head commit
 
-`release-gate` · `validate` · `seo` · `security` · `external-links` · `launch`
+`release-gate` · `validate` · `seo` · `security` · `External link launch acceptance` · `launch`
 
 A green run on an older commit does not count.
 
 ## 3. Look at it
 
 ```sh
-python3 -m http.server 8765 --bind 127.0.0.1 --directory /tmp/site-<commit>
+python3 -m http.server 8765 --bind 127.0.0.1 --directory "$SITE"
 ```
 
 Open http://127.0.0.1:8765 at 390 and 1440 wide: home, gallery, the pages you changed, contact.
@@ -31,10 +34,15 @@ Kol's yes, then merge. In the Pages run, `build` and `deploy` must both pass. Ne
 
 ## 5. Check live
 
-Download the run's `github-pages` artifact (kept one day), unpack `artifact.tar`, then:
+This downloads the latest Pages run's `github-pages` artifact (kept one day), unpacks it and compares it with the live site:
 
 ```sh
-node scripts/check-live.mjs <unpacked-folder> https://koltregaskesphotography.com/
+RUN=$(gh run list --workflow pages.yml --branch main --limit 1 --json databaseId --jq '.[0].databaseId')
+GOT="$(mktemp -d)"
+LIVE="$(mktemp -d)"
+gh run download "$RUN" --name github-pages --dir "$GOT"
+tar -xf "$GOT/artifact.tar" -C "$LIVE"
+node scripts/check-live.mjs "$LIVE" https://koltregaskesphotography.com/
 ```
 
 It must exit 0 with nothing mismatched or unverified.
