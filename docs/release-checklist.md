@@ -34,10 +34,17 @@ Kol's yes, then merge. In the Pages run, `build` and `deploy` must both pass. Ne
 
 ## 5. Check live
 
-This downloads the latest Pages run's `github-pages` artifact (kept one day), unpacks it and compares it with the live site:
+Check the run from step 4, not just the newest one: a feed refresh or a later merge starts its own Pages run. Paste this line, type that run's number (the digits at the end of its web address) and press Enter:
 
 ```sh
-RUN=$(gh run list --workflow pages.yml --branch main --limit 1 --json databaseId --jq '.[0].databaseId')
+read -r RUN
+```
+
+Then run the rest. The first command must show the merge commit and `success`. The list must show no newer successful run; if it does, stop and check that newer release instead. The artifact is kept one day.
+
+```sh
+gh run view "$RUN" --json headSha,conclusion
+gh run list --workflow pages.yml --branch main --limit 5
 GOT="$(mktemp -d)"
 LIVE="$(mktemp -d)"
 gh run download "$RUN" --name github-pages --dir "$GOT"
