@@ -9,6 +9,40 @@ const root=process.cwd();
 const routes=await discoverRoutes(root);
 const browser=await chromium.launch({channel:process.env.PLAYWRIGHT_CHANNEL || 'msedge'});
 const errors=[];
+const brightImage = '<svg xmlns="http://www.w3.org/2000/svg" width="800" height="600"><rect width="800" height="600" fill="#fff"/></svg>';
+const galleryFixture = '<section aria-label="Gallery test fixture"><div class="gallery-masonry"><div class="gallery-item"><img src="/contrast-test.svg" width="800" height="600" alt="White test card"><div class="gallery-item-overlay"><div><div class="gallery-item-title">White test card</div><div class="gallery-item-meta">Test caption</div></div></div></div></div></section>';
+
+async function checkGalleryFixture(context, width) {
+ const page = await context.newPage();
+ try {
+  await page.emulateMedia({reducedMotion:'reduce'});
+  await page.goto('https://ktp.test/gallery-contrast-fixture.html');
+  const tile = page.getByRole('button',{name:'Open White test card in lightbox'});
+  await tile.focus();
+  // Tab back and forward so the overlay is exposed by real keyboard focus.
+  await page.keyboard.press('Shift+Tab');
+  await page.keyboard.press('Tab');
+  if (!await tile.evaluate(el=>el===document.activeElement&&el.matches(':focus-visible'))) {
+   errors.push(`gallery fixture ${width}: tile did not take visible keyboard focus`);
+  }
+  const caption = page.locator('.gallery-item-meta');
+  const hasBacking = await caption.evaluate(el=>{
+   const layer = getComputedStyle(el.parentElement);
+   return getComputedStyle(el).visibility==='visible' && /^rgb\(\d+, \d+, \d+\)$/.test(layer.backgroundColor);
+  });
+  if (!hasBacking) errors.push(`gallery fixture ${width}: caption has no opaque backing`);
+  await page.keyboard.press('Enter');
+  if (!await page.getByRole('button',{name:'Close image preview'}).evaluate(el=>el===document.activeElement)) {
+   errors.push(`gallery fixture ${width}: reduced-motion lightbox did not take focus on open`);
+  }
+  await page.keyboard.press('Escape');
+  if (!await tile.evaluate(el=>el===document.activeElement)) {
+   errors.push(`gallery fixture ${width}: Escape did not return focus to the tile`);
+  }
+ } finally {
+  await page.close();
+ }
+}
 try {
  for(const width of WIDTHS) {
   const context=await browser.newContext({viewport:{width,height:900}});
@@ -16,6 +50,11 @@ try {
   await context.route('**/*',async route=>{
    const u=new URL(route.request().url());
    if(u.hostname!=='ktp.test')return route.abort();
+   if(u.pathname==='/contrast-test.svg')return route.fulfill({body:brightImage,contentType:'image/svg+xml'});
+   if(u.pathname==='/gallery-contrast-fixture.html') {
+    const source=await fs.readFile(path.join(root,'gallery.html'),'utf8');
+    return route.fulfill({body:source.replace('</main>',galleryFixture+'</main>'),contentType:'text/html'});
+   }
    const name=decodeURIComponent(u.pathname)==='/'?'index.html':decodeURIComponent(u.pathname).slice(1);
    const file=path.resolve(root,name);
    if(!file.startsWith(root+path.sep))return route.abort();
@@ -62,6 +101,7 @@ try {
    if(layout.images.length)errors.push(`${name} ${width}: missing image alt/dimensions (${layout.images.length})`);
    await page.close();
   }
+  await checkGalleryFixture(context,width);
   await context.close();
  }
 }finally{await browser.close();}
