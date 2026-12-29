@@ -32,5 +32,7 @@ jobs:
         run: node scripts/check-contact-browser.mjs
       - name: Check inactive archive-source labels at phone widths
         run: node scripts/check-unavailable-sources-browser.mjs
+      - name: Check responsive gallery images with generated test patterns
+        run: node scripts/check-gallery-images-browser.mjs
       - name: Enforce public image weights, decoding and alt text
         run: node scripts/check-images.mjs

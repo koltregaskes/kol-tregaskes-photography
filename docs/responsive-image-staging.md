@@ -18,10 +18,18 @@ Each image produces 800, 1600 and 2400px widths, capped at its oriented source w
 
 ## Import after selection approval
 
-Review the derivatives and confirm source rights/selection approval. Copy only approved derivatives into a dedicated public images subdirectory in a separate PR. Resolve manifest paths relative to that public subdirectory. Use AVIF and WebP picture sources, a JPEG img fallback, actual width/height, a reviewed descriptive alt, and sizes matching the gallery grid. Lazy-load below-fold images; the principal above-fold image should load eagerly. Originals stay outside derivative output.
+Review the derivatives and confirm source rights/selection approval. In a separate PR, copy each approved output folder, including its manifest.json, to `images/gallery/<slug>/`. Add one entry per photo to `launch/gallery-photos.json`, in display order:
+
+```json
+[{ "slug": "folder-name", "category": "landscape", "title": "Caption title", "meta": "Optional place", "alt": "What the photograph shows" }]
+```
+
+Then run `npm run gallery:update`. It writes AVIF, WebP and JPEG sources with srcset, sizes, width and height into gallery.html. The first picture loads eagerly and the rest load lazily. `npm run check` fails if the page and the list disagree. The page heading, its noindex tag, the navigation and the sitemap still describe an unpublished gallery, so change those in the same PR. Originals stay outside derivative output.
+
+`npm run gallery:browser` checks format fallback, layout stability, sizes, the enlarged preview and page weight, using test patterns generated in code. The sizes list in `scripts/gallery-markup.mjs` must follow the gallery columns in styles.css.
 
 Run npm run build, node scripts/check-images.mjs and npm run test:launch. Compare actual gallery bytes against the original baseline before claiming the 40% reduction required by #638. The current empty public gallery cannot establish that comparison.
 
 ## Verification, 14 November 2026
 
-The synthetic regression fixture checks orientation, all three formats, actual responsive widths, no upscaling, original byte preservation, metadata removal, sRGB and overwrite refusal. No personal photos are chosen or published by this batch. Browser gallery layout, final captions/alt approval, srcset integration and measured real-photo savings remain blocked on approved selection. About/contact source and SEO build checks already pass; contact receipt and final-domain live SEO still need their launch evidence. No DNS, mail, first-public-deploy or launch approval action is included.
+The synthetic regression fixture checks orientation, all three formats, actual responsive widths, no upscaling, original byte preservation, metadata removal, sRGB and overwrite refusal. No personal photos are chosen or published by this batch. Browser gallery layout, final captions/alt approval and measured real-photo savings remain blocked on approved selection. About/contact source and SEO build checks already pass; contact receipt and final-domain live SEO still need their launch evidence. No DNS, mail, first-public-deploy or launch approval action is included.
