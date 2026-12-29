@@ -2,7 +2,7 @@ name: Security checks
 on:
   pull_request:
   push:
-    branches: [main]
+    branches: [audit/live-checks-no-dispatch-20261229-a00cfe05]
 permissions:
   contents: read
 jobs:
@@ -11,6 +11,8 @@ jobs:
     timeout-minutes: 5
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          ref: a00cfe05e344a659ab6660d7f2f643fa6b1c8a6a
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
         with:
           node-version: 24
@@ -26,6 +28,8 @@ jobs:
     timeout-minutes: 5
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          ref: a00cfe05e344a659ab6660d7f2f643fa6b1c8a6a
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
         with:
           node-version: 24

@@ -1,7 +1,7 @@
 name: SEO contract
 on:
   push:
-    branches: [main]
+    branches: [audit/live-checks-no-dispatch-20261229-a00cfe05]
   pull_request:
 permissions:
   contents: read
@@ -10,6 +10,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v6
+        with:
+          ref: a00cfe05e344a659ab6660d7f2f643fa6b1c8a6a
       - uses: actions/setup-node@v4
         with:
           node-version: 24

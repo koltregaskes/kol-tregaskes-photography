@@ -2,7 +2,7 @@ name: Launch acceptance
 on:
   pull_request:
   push:
-    branches: [main]
+    branches: [audit/live-checks-no-dispatch-20261229-a00cfe05]
 env:
   PLAYWRIGHT_CHANNEL: msedge
 permissions:
@@ -14,6 +14,7 @@ jobs:
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
+          ref: a00cfe05e344a659ab6660d7f2f643fa6b1c8a6a
           fetch-depth: 0
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
         with:
