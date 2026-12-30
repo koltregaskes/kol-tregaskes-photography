@@ -52,9 +52,11 @@ export function assessSchedule({
     .filter((run) => run && run.event === "schedule")
     .sort((a, b) => new Date(b.created_at).getTime() - new Date(a.created_at).getTime());
   const latest = scheduled[0] || null;
-  const startedForWindow = scheduled.some(
-    (run) => new Date(run.created_at).getTime() >= expected.getTime(),
-  );
+  const graceDeadlineMs = expected.getTime() + graceMs;
+  const startedForWindow = scheduled.some((run) => {
+    const createdMs = new Date(run.created_at).getTime();
+    return createdMs >= expected.getTime() && createdMs <= graceDeadlineMs;
+  });
   const latestAgeMs = latest ? current.getTime() - new Date(latest.created_at).getTime() : Number.POSITIVE_INFINITY;
   const pastGrace = current.getTime() - expected.getTime() >= graceMs;
   const dateStamp = utcDateStamp(expected);

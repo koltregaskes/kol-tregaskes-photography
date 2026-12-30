@@ -37,6 +37,23 @@ test("a schedule that started inside the grace window is ok", () => {
   assert.equal(assessment.status, "ok");
 });
 
+test("a scheduled run that starts after the grace deadline is still missed", () => {
+  const now = new Date("2026-12-30T08:20:00.000Z");
+  const assessment = assessSchedule({
+    workflow: freshness,
+    now,
+    runs: [
+      {
+        id: 12,
+        event: "schedule",
+        created_at: "2026-12-30T07:40:00.000Z",
+      },
+    ],
+  });
+  assert.equal(assessment.status, "missed");
+  assert.equal(assessment.sourceEventId, "schedule:Routed feed freshness:2026-12-30");
+});
+
 test("a schedule that never started after grace is missed", () => {
   const now = new Date("2026-12-30T07:45:00.000Z");
   const assessment = assessSchedule({

@@ -48,6 +48,15 @@ test("only watched main or scheduled failures are recorded", () => {
   assert.equal(
     shouldRecordWorkflowFailure({
       workflow: "Site Validation",
+      conclusion: "failure",
+      headBranch: "main",
+      eventName: "pull_request",
+    }),
+    false,
+  );
+  assert.equal(
+    shouldRecordWorkflowFailure({
+      workflow: "Site Validation",
       conclusion: "success",
       headBranch: "main",
       eventName: "schedule",

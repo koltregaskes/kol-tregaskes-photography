@@ -33,6 +33,7 @@ export function shouldRecordWorkflowFailure({
 } = {}) {
   if (!WATCHED_WORKFLOWS.includes(workflow)) return false;
   if (conclusion !== "failure" && conclusion !== "timed_out") return false;
+  if (eventName === "pull_request" || eventName === "pull_request_target") return false;
   return headBranch === "main" || eventName === "schedule";
 }
 
