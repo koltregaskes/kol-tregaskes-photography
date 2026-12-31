@@ -1424,7 +1424,7 @@ main:focus { outline: none; }
   color: var(--accent-hover);
 }
 
-.contact-form-status[data-state="success"] {
+.contact-form-status[data-state="requested"] {
   color: var(--accent);
 }
 

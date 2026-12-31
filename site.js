@@ -405,7 +405,7 @@ function initContactForm() {
             message,
             '',
             'Note: this archive no longer accepts new photography commissions.'
-        ].join('\n'));
+        ].join('\n').replace(/\r\n?|\n/g, '\r\n')); // mailto needs CRLF line breaks (RFC 6068, section 5)
 
         const draftUrl = `mailto:contact@elusionworks.com?subject=${mailSubject}&body=${mailBody}`;
         if (draftUrl.length > 8000) {
@@ -413,8 +413,9 @@ function initContactForm() {
             status.dataset.state = 'error';
             return;
         }
-        status.textContent = 'Opening your email app with a prepared draft.';
-        status.dataset.state = 'success';
+        // The page can ask for a draft but cannot see whether a mail app opened or anything was sent.
+        status.textContent = 'Email draft requested. Check it and send it from your email app. If nothing opens, write to contact@elusionworks.com.';
+        status.dataset.state = 'requested';
         window.location.href = draftUrl;
     });
     // Enable fields only after the local prevent-default handler is installed.
