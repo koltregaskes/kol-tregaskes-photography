@@ -169,10 +169,25 @@ function initLightbox() {
         if (!image) return;
 
         currentItem = item;
-        lightboxImage.src = image.currentSrc || image.src;
+        const shown = image.currentSrc || image.src;
+        // The tile may show a small size. Offer the preview every size in the format this browser picked.
+        const srcset = [...item.querySelectorAll('source'), image]
+            .map((element) => element.srcset)
+            .find((set) => set && set.split(',').some((entry) => new URL(entry.trim().split(/\s+/)[0], document.baseURI).href === shown));
+        // With srcset, naturalWidth reports the tile's width, so use the width and height attributes.
+        const width = srcset ? Number(image.getAttribute('width')) : image.naturalWidth || image.width;
+        const height = srcset ? Number(image.getAttribute('height')) : image.naturalHeight || image.height;
+        if (srcset) {
+            lightboxImage.sizes = `min(92vw, ${(90 * width / height).toFixed(2)}vh)`;
+            lightboxImage.srcset = srcset;
+        } else {
+            lightboxImage.removeAttribute('srcset');
+            lightboxImage.removeAttribute('sizes');
+        }
+        lightboxImage.src = shown;
         lightboxImage.alt = image.alt;
-        lightboxImage.width = image.naturalWidth || image.width;
-        lightboxImage.height = image.naturalHeight || image.height;
+        lightboxImage.width = width;
+        lightboxImage.height = height;
 
         const items = openableItems();
         const position = items.indexOf(item) + 1;
@@ -214,6 +229,8 @@ function initLightbox() {
         // nor exposed, without hiding focusable content behind aria-hidden.
         lightbox.setAttribute('inert', '');
         setBackgroundInert(false);
+        lightboxImage.removeAttribute('srcset');
+        lightboxImage.removeAttribute('sizes');
         lightboxImage.removeAttribute('src');
         lightboxImage.alt = '';
         if (caption) caption.textContent = '';
