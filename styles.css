@@ -286,19 +286,28 @@ main:focus { outline: none; }
 .gallery-item-overlay {
   position: absolute;
   inset: 0;
-  background: linear-gradient(to top, rgba(0,0,0,0.5) 0%, transparent 50%);
-  opacity: 0;
-  transition: opacity 0.3s;
+  background: linear-gradient(to top, rgba(8, 9, 12, 0.5) 0%, transparent 50%);
+  visibility: hidden;
   display: flex;
   align-items: flex-end;
-  padding: 20px;
+}
+
+/* Reduced-motion rules must not delay the overlay or inherited caption visibility. */
+.gallery-item-overlay, .gallery-item-overlay * { transition-property: none; }
+
+/* Keep the caption readable on the brightest photograph. */
+.gallery-item-overlay > div {
+  width: 100%;
+  padding: 0.55rem 0.75rem 0.65rem;
+  background: var(--bg-elevated);
+  overflow-wrap: anywhere;
 }
 
 .gallery-item:hover .gallery-item-overlay,
-.gallery-item:focus-visible .gallery-item-overlay { opacity: 1; }
+.gallery-item:focus-visible .gallery-item-overlay { visibility: visible; }
 
 .gallery-item.is-placeholder .gallery-item-overlay {
-  opacity: 1;
+  visibility: visible;
   background: linear-gradient(to top, rgba(8, 9, 12, 0.84) 0%, rgba(8, 9, 12, 0.22) 100%);
 }
 
@@ -526,7 +535,7 @@ main:focus { outline: none; }
   position: fixed;
   inset: 0;
   z-index: 1000;
-  background: rgba(0, 0, 0, 0.95);
+  background: var(--bg);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -537,11 +546,11 @@ main:focus { outline: none; }
 }
 
 /* Visibility flips instantly on open so focus can move into the dialog straight away. */
-.lightbox.active { opacity: 1; visibility: visible; transition: opacity 0.3s, visibility 0s; }
+.lightbox.active { opacity: 1; visibility: visible; transition: opacity 0.3s; }
 
 .lightbox img {
   max-width: 92vw;
-  max-height: 90vh;
+  max-height: calc(100dvh - 8rem);
   object-fit: contain;
 }
 
@@ -549,17 +558,20 @@ main:focus { outline: none; }
   position: absolute;
   top: 24px;
   right: 24px;
-  width: 40px;
-  height: 40px;
+  width: 44px;
+  height: 44px;
   display: flex;
   align-items: center;
   justify-content: center;
-  color: var(--text-secondary);
+  border-radius: 50%;
+  border: 1px solid var(--border-hover);
+  background: var(--bg-elevated);
+  color: var(--text);
   font-size: 1.5rem;
   transition: color 0.2s;
 }
 
-.lightbox-close:hover { color: var(--text); }
+.lightbox-close:hover { background: var(--bg-card-soft); }
 
 .lightbox-figure {
   display: flex;
@@ -574,6 +586,8 @@ main:focus { outline: none; }
   letter-spacing: 0.05em;
   color: var(--text-secondary);
   text-align: center;
+  max-width: min(92vw, 66ch);
+  overflow-wrap: anywhere;
 }
 
 .lightbox-caption:empty { display: none; }
@@ -588,17 +602,43 @@ main:focus { outline: none; }
   align-items: center;
   justify-content: center;
   border-radius: 50%;
-  background: rgba(8, 9, 12, 0.6);
-  color: var(--text-secondary);
+  border: 1px solid var(--border-hover);
+  background: var(--bg-elevated);
+  color: var(--text);
   font-size: 2rem;
   line-height: 1;
   transition: color 0.2s;
 }
 
 .lightbox-nav[hidden] { display: none; }
-.lightbox-nav:hover { color: var(--text); }
+.lightbox-nav:hover { background: var(--bg-card-soft); }
 .lightbox-prev { left: 16px; }
 .lightbox-next { right: 16px; }
+
+@media (max-width: 640px) {
+  .lightbox {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    grid-template-rows: minmax(0, auto) auto;
+    align-content: center;
+    align-items: center;
+    padding: 72px 16px 16px;
+    gap: 12px;
+  }
+
+  .lightbox-figure {
+    grid-area: 1 / 1 / 2 / -1;
+    width: 100%;
+    max-height: 100%;
+    overflow: auto;
+  }
+
+  .lightbox img { max-width: 100%; max-height: calc(100dvh - 12rem); }
+  .lightbox-nav { position: static; margin: 0; justify-self: center; }
+  .lightbox-prev { grid-area: 2 / 1; }
+  .lightbox-next { grid-area: 2 / 2; }
+}
+
 
 /* ─── Page header (gallery, about, contact) ────────────────────── */
 
@@ -696,10 +736,13 @@ main:focus { outline: none; }
   outline-offset: 3px;
 }
 
-.nav-toggle:focus-visible,
+.nav-toggle:focus-visible { outline-offset: 5px; }
+
 .lightbox-close:focus-visible,
 .lightbox-nav:focus-visible {
-  outline-offset: 5px;
+  outline-color: var(--accent-hover);
+  outline-offset: 3px;
+  box-shadow: 0 0 0 3px var(--bg);
 }
 
 .hero-image {
@@ -724,8 +767,16 @@ main:focus { outline: none; }
   text-align: inherit;
 }
 
-.gallery-item:focus-visible {
+.gallery-item:focus-visible { outline-offset: -4px; }
+
+.gallery-item:focus-visible::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border: 2px solid var(--bg);
+  outline: 2px solid var(--accent-hover);
   outline-offset: -4px;
+  pointer-events: none;
 }
 
 .gallery-filter-bar {
@@ -1941,6 +1992,12 @@ main:focus { outline: none; }
 
 /* ─── Reduced motion ───────────────────────────────────────────── */
 
+@media (forced-colors: active) {
+  .gallery-item:focus-visible::after,
+  .lightbox-close:focus-visible,
+  .lightbox-nav:focus-visible { outline-color: Highlight; }
+}
+
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
   *, *::before, *::after {
@@ -1948,6 +2005,8 @@ main:focus { outline: none; }
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
   }
+  /* A reduced-motion dialog must be painted when its close button gets focus. */
+  .lightbox { transition: none !important; }
 }
 
 /* Keep news controls within narrow grid tracks. */
