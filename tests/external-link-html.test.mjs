@@ -244,3 +244,12 @@ test('srcdoc helper failure cannot accept already collected reachable outer cove
     assert.throws(() => extractExternalUrls(safe + iframeDocument(safe), {executeHelper}), /helper/);
     assert.equal(calls, 2);
 });
+
+test('same-site canonical routes are checked against the build and other URLs stay in the crawl', () => {
+    const route = 'https://koltregaskesphotography.com/privacy.html';
+    const canonical = `<link rel="canonical" href="${route}">`;
+    assert.deepEqual(extractExternalUrls(canonical + safe), ['https://example.org/safe']);
+    assert.deepEqual(extractExternalUrls(canonical + `<a href="${route}">Privacy</a>`), [route]);
+    assert.deepEqual(extractExternalUrls('<link rel="canonical" href="https://example.org/privacy.html">'),
+        ['https://example.org/privacy.html']);
+});

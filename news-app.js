@@ -87,9 +87,6 @@ class PhotographyNewsApp {
         this.viewKicker = document.getElementById('news-view-kicker');
         this.viewTitle = document.getElementById('news-view-title');
         this.viewIntro = document.getElementById('news-view-intro');
-        this.viewPanelTitle = document.getElementById('news-view-panel-title');
-        this.viewPanelCopy = document.getElementById('news-view-panel-copy');
-        this.viewPanelSecondary = document.getElementById('news-view-panel-secondary');
     }
 
     readUrlState() {
@@ -656,21 +653,9 @@ class PhotographyNewsApp {
         if (this.viewTitle) this.viewTitle.textContent = selectedTopic ? label : 'Photography topics';
         if (this.viewIntro) {
             this.viewIntro.textContent = selectedTopic
-                ? `A focused archive view for ${label.toLowerCase()} stories pulled from the photography digest feed.`
-                : 'Open a single topic archive, then narrow it further by search or date range.';
+                ? `Browse photography stories about ${label.toLowerCase()}.`
+                : 'Explore photography news by subject, from cameras and lenses to editing, technique and the industry.';
         }
-        if (this.viewPanelTitle) {
-            this.viewPanelTitle.textContent = selectedTopic ? `${label} archive` : 'Browse by tag, not by source.';
-        }
-        if (this.viewPanelCopy) {
-            this.viewPanelCopy.textContent = selectedTopic
-                ? `This topic page keeps only the stories tagged ${label.toLowerCase()}, then lets you refine them by date.`
-                : 'Topic pages are shareable archive views built from the same filtered digests as the main news page.';
-        }
-        if (this.viewPanelSecondary) {
-            this.viewPanelSecondary.textContent = 'Each topic archive stays synced with the local digest files, so new relevant stories show up automatically after the pipeline refreshes.';
-        }
-
         document.title = selectedTopic
             ? `${label} Topics - Kol Tregaskes Photography`
             : 'Photography Topics - Kol Tregaskes Photography';
@@ -764,9 +749,11 @@ class PhotographyNewsApp {
 
         const topline = document.createElement('div');
         topline.className = 'news-card-topline';
-        const sourceLabel = article.sourceDate ? `Source: ${this.formatCardDate(article.sourceDate)}` : 'Source date unavailable';
-        const digestLabel = article.digestDate ? `; Digest: ${this.formatCardDate(article.digestDate)}` : '';
-        topline.innerHTML = `<span>${this.escapeHtml(sourceLabel + digestLabel)}</span><span>${this.escapeHtml(article.source || '')}</span>`;
+        const dates = [
+            article.sourceDate && `Source: ${this.formatCardDate(article.sourceDate)}`,
+            article.digestDate && `Digest: ${this.formatCardDate(article.digestDate)}`
+        ].filter(Boolean).join('; ');
+        topline.innerHTML = `<span>${this.escapeHtml(dates)}</span><span>${this.escapeHtml(article.source || '')}</span>`;
 
         const heading = document.createElement('h3');
         const link = document.createElement(sourceUnavailable ? 'span' : 'a');

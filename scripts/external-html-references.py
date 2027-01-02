@@ -92,7 +92,10 @@ class References(HTMLParser):
         hint = tag == "link" and rel and rel <= {"preconnect", "dns-prefetch", "preload"}
         for name, value in attrs:
             if name in {"href", "src", "srcset", "imagesrcset"} and not (hint and name == "href"):
-                self.references.append({"attribute": name, "value": value})
+                reference = {"attribute": name, "value": value}
+                if tag == "link" and rel == {"canonical"} and name == "href":
+                    reference["canonical"] = True
+                self.references.append(reference)
             elif tag == "iframe" and name == "srcdoc":
                 self.references.append({"attribute": name, "value": value})
 
